@@ -23,6 +23,7 @@ public class Padok : BaseEntity
     }
 
     public ICollection<Grup> Gruplar { get; set; } = new List<Grup>();
+    public ICollection<Uyari> Uyarilar { get; set; } = new List<Uyari>();
 
     public override string ToString() => Ad;
 }

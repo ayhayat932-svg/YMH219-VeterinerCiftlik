@@ -36,7 +36,7 @@ VeterinerCiftlik.Entities    → Tablo sınıfları ve enum'lar
 ## Geliştirme Durumu
 
 - [x] Katmanlı solution yapısı
-- [ ] Entity sınıfları
+- [x] Entity sınıfları
 - [ ] DbContext ve ilk migration
 - [ ] Ribbon menülü ana form
 - [ ] Hayvan CRUD ekranı

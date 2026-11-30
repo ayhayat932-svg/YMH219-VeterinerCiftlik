@@ -82,6 +82,8 @@ public class Hayvan : BaseEntity
     public ICollection<SutKaydi> SutKayitlari { get; set; } = new List<SutKaydi>();
     public ICollection<SaglikKaydi> SaglikKayitlari { get; set; } = new List<SaglikKaydi>();
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
+    public ICollection<Uyari> Uyarilar { get; set; } = new List<Uyari>();
+    public ICollection<AIRapor> AIRaporlari { get; set; } = new List<AIRapor>();
 
     // ---- Hesaplanan özellikler ----
     // [NotMapped]: veritabanında sütunu yoktur, her seferinde diğer alanlardan hesaplanır.
