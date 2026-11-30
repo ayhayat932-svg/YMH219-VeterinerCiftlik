@@ -32,8 +32,13 @@ public class Grup : BaseEntity
     public int? PadokId { get; set; }
     public Padok? Padok { get; set; }
 
+    /// <summary>Grubun günlük yem karışımı. Henüz belirlenmemiş olabilir.</summary>
+    public int? RasyonId { get; set; }
+    public Rasyon? Rasyon { get; set; }
+
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
     public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
+    public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
 
     public override string ToString() => Ad;
 }

@@ -78,6 +78,8 @@ public class Hayvan : BaseEntity
     public ICollection<Hayvan> Yavrular { get; set; } = new List<Hayvan>();
 
     public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
+    public ICollection<Tartim> Tartimlar { get; set; } = new List<Tartim>();
+    public ICollection<SutKaydi> SutKayitlari { get; set; } = new List<SutKaydi>();
 
     // ---- Hesaplanan özellikler ----
     // [NotMapped]: veritabanında sütunu yoktur, her seferinde diğer alanlardan hesaplanır.
