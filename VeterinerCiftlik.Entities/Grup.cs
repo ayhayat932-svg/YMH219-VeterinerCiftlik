@@ -1,0 +1,39 @@
+using VeterinerCiftlik.Entities.Enums;
+
+namespace VeterinerCiftlik.Entities;
+
+/// <summary>
+/// Yemleme grubu (Besi Sığırları, Sağmal İnekler, Kuzular...).
+/// Yemleme hayvan başına değil grup başına yapılır.
+/// </summary>
+public class Grup : BaseEntity
+{
+    private string _ad = string.Empty;
+
+    public string Ad
+    {
+        get => _ad;
+        set => _ad = ZorunluMetin(value, "Grup adı", 50);
+    }
+
+    public GrupAmaci Amac { get; set; }
+
+    // ---- İlişkiler ----
+    // "XxxId" yabancı anahtar (foreign key) sütunudur, "Xxx" ise o kayda giden nesnedir.
+    // EF Core bu isim eşleşmesinden ilişkiyi kendisi anlar.
+
+    public int HayvanTuruId { get; set; }
+
+    // "= null!" : bu alan veritabanından okunurken EF Core tarafından doldurulur.
+    // Derleyicinin "null olabilir" uyarısını susturur; ilişki zorunludur.
+    public HayvanTuru HayvanTuru { get; set; } = null!;
+
+    // int? : grup henüz bir padoğa yerleştirilmemiş olabilir (isteğe bağlı ilişki).
+    public int? PadokId { get; set; }
+    public Padok? Padok { get; set; }
+
+    public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
+    public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
+
+    public override string ToString() => Ad;
+}
