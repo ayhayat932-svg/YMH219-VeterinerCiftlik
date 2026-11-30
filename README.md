@@ -27,17 +27,26 @@ VeterinerCiftlik.Entities    → Tablo sınıfları ve enum'lar
 
 ## Kurulum
 
-> Proje geliştirme aşamasındadır, adımlar ilerledikçe güncellenecektir.
+Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinForms.
 
-1. Repoyu klonlayın.
-2. Visual Studio ile `VeterinerCiftlik.sln` dosyasını açın.
-3. Bağlantı dizesi ve API anahtarı repoya dahil **değildir**. Kurulum adımları ayar dosyası eklendiğinde burada açıklanacaktır.
+1. Repoyu klonlayın ve Visual Studio ile `VeterinerCiftlik.sln` dosyasını açın.
+2. Bağlantı dizesi repoya dahil **değildir**. `VeterinerCiftlik.UI` klasöründeki
+   `appsettings.ornek.json` dosyasını kopyalayıp adını `appsettings.json` yapın:
+   ```powershell
+   Copy-Item VeterinerCiftlik.UI\appsettings.ornek.json VeterinerCiftlik.UI\appsettings.json
+   ```
+3. Solution klasöründe terminal açıp EF Core aracını yükleyin ve veritabanını oluşturun:
+   ```powershell
+   dotnet tool restore
+   dotnet ef database update --project VeterinerCiftlik.DataAccess --startup-project VeterinerCiftlik.UI
+   ```
+4. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
 
 ## Geliştirme Durumu
 
 - [x] Katmanlı solution yapısı
 - [x] Entity sınıfları
-- [ ] DbContext ve ilk migration
+- [x] DbContext ve ilk migration
 - [ ] Ribbon menülü ana form
 - [ ] Hayvan CRUD ekranı
 - [ ] Besi takibi (tartım, yemleme, yem dönüşüm oranı)
