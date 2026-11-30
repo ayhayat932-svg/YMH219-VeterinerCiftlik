@@ -1,0 +1,91 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerCiftlik.Entities;
+
+namespace VeterinerCiftlik.DataAccess;
+
+/// <summary>
+/// Veritabanının C# tarafındaki karşılığı.
+/// Her DbSet bir tabloyu temsil eder; tablo adı DbSet'in adıdır.
+/// </summary>
+public class VeterinerCiftlikContext : DbContext
+{
+    // ---- Temel ----
+    public DbSet<HayvanTuru> HayvanTurleri => Set<HayvanTuru>();
+    public DbSet<Padok> Padoklar => Set<Padok>();
+    public DbSet<Grup> Gruplar => Set<Grup>();
+    public DbSet<Hayvan> Hayvanlar => Set<Hayvan>();
+    public DbSet<GrupGecmisi> GrupGecmisleri => Set<GrupGecmisi>();
+
+    // ---- Besi ----
+    public DbSet<Yem> Yemler => Set<Yem>();
+    public DbSet<Rasyon> Rasyonlar => Set<Rasyon>();
+    public DbSet<RasyonDetay> RasyonDetaylari => Set<RasyonDetay>();
+    public DbSet<YemlemeKaydi> YemlemeKayitlari => Set<YemlemeKaydi>();
+    public DbSet<Tartim> Tartimlar => Set<Tartim>();
+    public DbSet<SutKaydi> SutKayitlari => Set<SutKaydi>();
+
+    // ---- Sağlık ----
+    public DbSet<SaglikKaydi> SaglikKayitlari => Set<SaglikKaydi>();
+    public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
+
+    // ---- Yapay zeka ----
+    public DbSet<Uyari> Uyarilar => Set<Uyari>();
+    public DbSet<AIRapor> AIRaporlari => Set<AIRapor>();
+    public DbSet<SohbetMesaji> SohbetMesajlari => Set<SohbetMesaji>();
+
+    /// <summary>Hangi veritabanına bağlanılacağını söyler. Adres ayar dosyasından gelir.</summary>
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+            optionsBuilder.UseSqlServer(BaglantiAyarlari.BaglantiDizesi);
+    }
+
+    /// <summary>Tüm modele uygulanan genel kurallar.</summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Kilo, fiyat, litre gibi tüm decimal alanlar: toplam 18 basamak, virgülden sonra 2.
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
+    }
+
+    /// <summary>
+    /// Fluent API: sınıflardan otomatik çıkarılamayan tablo kuralları burada tanımlanır.
+    /// </summary>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // ---- Hayvan ----
+        modelBuilder.Entity<Hayvan>(e =>
+        {
+            e.Property(h => h.KupeNo).HasMaxLength(20);
+            e.HasIndex(h => h.KupeNo).IsUnique(); // Aynı küpe numarası iki kez girilemez.
+            e.Property(h => h.Irk).HasMaxLength(50);
+
+            // Kendine referans: bir annenin birden çok yavrusu olabilir.
+            e.HasOne(h => h.Anne)
+             .WithMany(h => h.Yavrular)
+             .HasForeignKey(h => h.AnneId);
+        });
+
+        // ---- Ad alanlarının uzunlukları (entity'lerdeki doğrulamayla aynı) ----
+        modelBuilder.Entity<HayvanTuru>().Property(x => x.Ad).HasMaxLength(50);
+        modelBuilder.Entity<Padok>().Property(x => x.Ad).HasMaxLength(50);
+        modelBuilder.Entity<Grup>().Property(x => x.Ad).HasMaxLength(50);
+        modelBuilder.Entity<Yem>().Property(x => x.Ad).HasMaxLength(50);
+        modelBuilder.Entity<Rasyon>().Property(x => x.Ad).HasMaxLength(50);
+        modelBuilder.Entity<Rasyon>().Property(x => x.Aciklama).HasMaxLength(500);
+        modelBuilder.Entity<AsiKaydi>().Property(x => x.AsiAdi).HasMaxLength(100);
+        modelBuilder.Entity<SaglikKaydi>().Property(x => x.Belirti).HasMaxLength(500);
+        modelBuilder.Entity<Uyari>().Property(x => x.Mesaj).HasMaxLength(500);
+
+        // Aynı tür adı ve yem adı iki kez girilmesin.
+        modelBuilder.Entity<HayvanTuru>().HasIndex(x => x.Ad).IsUnique();
+        modelBuilder.Entity<Yem>().HasIndex(x => x.Ad).IsUnique();
+
+        // ---- Silme davranışı ----
+        // Varsayılan "Cascade" bir kaydı silince ona bağlı tüm kayıtları da siler
+        // (ör. bir türü silmek, o türdeki tüm hayvanları ve tartımlarını silerdi).
+        // Bunun yerine "Restrict": bağlı kaydı olan bir satır silinemez, veritabanı hata verir.
+        // Kullanıcıya anlamlı mesajı Business katmanı gösterecek.
+        foreach (var iliski in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
+            iliski.DeleteBehavior = DeleteBehavior.Restrict;
+    }
+}
