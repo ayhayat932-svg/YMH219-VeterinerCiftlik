@@ -1,0 +1,84 @@
+using DevExpress.Images;
+using DevExpress.XtraBars;
+using DevExpress.XtraBars.Ribbon;
+using DevExpress.XtraEditors;
+
+namespace VeterinerCiftlik.UI;
+
+/// <summary>
+/// Uygulamanın ana penceresi.
+/// RibbonForm: DevExpress'in Office tarzı şeritli (ribbon) menüye sahip form sınıfı.
+/// Diğer ekranlar bu formun içinde sekme olarak açılır (XtraTabbedMdiManager).
+/// </summary>
+public partial class AnaForm : RibbonForm
+{
+    public AnaForm()
+    {
+        InitializeComponent();
+        IkonlariYukle();
+        lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
+    }
+
+    /// <summary>Butonlara DevExpress'in hazır SVG ikon kütüphanesinden (DevExpress.Images) ikon atar.</summary>
+    private void IkonlariYukle()
+    {
+        IkonAta(btnHayvanlar, "business objects/bo_contact");
+        IkonAta(btnGruplar, "business objects/bo_department");
+        IkonAta(btnPadoklar, "icon builder/travel_mappointer");
+        IkonAta(btnHayvanTurleri, "business objects/bo_category");
+
+        IkonAta(btnTartimlar, "chart/chart");
+        IkonAta(btnYemlemeler, "business objects/bo_order");
+        IkonAta(btnSutKayitlari, "chart/charttype_splinearea");
+        IkonAta(btnYemler, "business objects/bo_product");
+        IkonAta(btnRasyonlar, "business objects/bo_order_item");
+
+        IkonAta(btnSaglikKayitlari, "business objects/bo_attention");
+        IkonAta(btnAsiKayitlari, "scheduling/calendar");
+
+        IkonAta(btnAsistan, "icon builder/actions_comment");
+        IkonAta(btnUyarilar, "icon builder/actions_bell");
+        IkonAta(btnRaporlar, "business objects/bo_resume");
+    }
+
+    private static void IkonAta(BarButtonItem buton, string yol)
+    {
+        // Kütüphanedeki anahtar biçimi: "svgimages/business%20objects/bo_contact.svg"
+        string anahtar = $"svgimages/{yol.Replace(" ", "%20")}.svg";
+        buton.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage(anahtar);
+    }
+
+    /// <summary>
+    /// Generic yardımcı metot: T türündeki formu ana formun içinde sekme olarak açar.
+    /// Form zaten açıksa ikinci kopyasını açmaz, mevcut sekmeyi öne getirir.
+    /// "where T : Form, new()" kısıtı: T bir Form olmalı ve parametresiz kurucusu bulunmalı.
+    /// Kullanım (ekranlar eklendikçe): FormAc&lt;HayvanListeForm&gt;();
+    /// </summary>
+    private void FormAc<T>() where T : Form, new()
+    {
+        Form? acikForm = MdiChildren.FirstOrDefault(f => f is T);
+        if (acikForm is not null)
+        {
+            acikForm.Activate();
+            return;
+        }
+
+        var form = new T { MdiParent = this };
+        form.Show();
+    }
+
+    /// <summary>
+    /// Ribbon'daki herhangi bir butona tıklanınca çalışır.
+    /// Ekranlar hazırlandıkça her buton kendi formunu açacak; şimdilik bilgi mesajı gösterilir.
+    /// </summary>
+    private void Ribbon_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.Item is not BarButtonItem)
+            return;
+
+        lblDurum.Caption = e.Item.Caption;
+        XtraMessageBox.Show(this,
+            $"\"{e.Item.Caption}\" ekranı henüz hazırlanmadı.",
+            "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+}
