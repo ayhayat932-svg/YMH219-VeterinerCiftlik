@@ -26,6 +26,8 @@ public interface IRepository<T> where T : BaseEntity
 
     bool VarMi(Expression<Func<T, bool>> kosul);
 
+    int Say(Expression<Func<T, bool>> kosul);
+
     void Ekle(T kayit);
 
     void Sil(T kayit);

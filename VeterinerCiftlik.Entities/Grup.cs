@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Entities;
@@ -39,6 +40,10 @@ public class Grup : BaseEntity
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
     public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
     public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
+
+    /// <summary>Gruptaki hayvan sayısı. Hayvanlar da yüklenmişse doğrudur (GrupServisi.Listele yükler).</summary>
+    [NotMapped]
+    public int HayvanSayisi => Hayvanlar.Count;
 
     public override string ToString() => Ad;
 }

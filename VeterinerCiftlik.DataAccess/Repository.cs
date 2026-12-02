@@ -35,6 +35,8 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
 
     public bool VarMi(Expression<Func<T, bool>> kosul) => _tablo.Any(kosul);
 
+    public int Say(Expression<Func<T, bool>> kosul) => _tablo.Count(kosul);
+
     public void Ekle(T kayit) => _tablo.Add(kayit);
 
     public void Sil(T kayit) => _tablo.Remove(kayit);

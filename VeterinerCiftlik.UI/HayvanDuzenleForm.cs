@@ -39,7 +39,7 @@ public partial class HayvanDuzenleForm : XtraForm
 
         try
         {
-            lkpTur.Properties.DataSource = _servis.TurleriListele();
+            lkpTur.Properties.DataSource = new HayvanTuruServisi().Listele();
 
             if (_hayvanId is int id)
                 FormuDoldur(_servis.Getir(id));
@@ -148,7 +148,7 @@ public partial class HayvanDuzenleForm : XtraForm
 
         try
         {
-            lkpGrup.Properties.DataSource = _servis.GruplariListele(turId);
+            lkpGrup.Properties.DataSource = new GrupServisi().TureGoreListele(turId);
             lkpAnne.Properties.DataSource = _servis.AnneAdaylariniListele(turId, _hayvanId ?? 0);
         }
         catch (Exception ex)

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace VeterinerCiftlik.Entities;
 
 /// <summary>
@@ -24,6 +26,10 @@ public class Padok : BaseEntity
 
     public ICollection<Grup> Gruplar { get; set; } = new List<Grup>();
     public ICollection<Uyari> Uyarilar { get; set; } = new List<Uyari>();
+
+    /// <summary>Padoktaki hayvan sayısı. Gruplar da yüklenmişse doğrudur (PadokServisi.Listele yükler).</summary>
+    [NotMapped]
+    public int HayvanSayisi => Gruplar.Sum(g => g.HayvanSayisi);
 
     public override string ToString() => Ad;
 }

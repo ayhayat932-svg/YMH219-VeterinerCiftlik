@@ -22,19 +22,6 @@ public class HayvanServisi : BaseServis<Hayvan>
             .ToList();
     }
 
-    public List<HayvanTuru> TurleriListele()
-    {
-        using var isBirimi = new IsBirimi();
-        return isBirimi.Repo<HayvanTuru>().Listele().OrderBy(t => t.Ad).ToList();
-    }
-
-    /// <summary>Seçilen türe ait gruplar (sığır, koyun grubuna konulamaz).</summary>
-    public List<Grup> GruplariListele(int hayvanTuruId)
-    {
-        using var isBirimi = new IsBirimi();
-        return isBirimi.Repo<Grup>().Listele(g => g.HayvanTuruId == hayvanTuruId).OrderBy(g => g.Ad).ToList();
-    }
-
     /// <summary>Anne olarak seçilebilecek hayvanlar: aynı türden, dişi ve hayvanın kendisi olmayan.</summary>
     public List<Hayvan> AnneAdaylariniListele(int hayvanTuruId, int hayvanId)
     {
@@ -126,7 +113,7 @@ public class HayvanServisi : BaseServis<Hayvan>
         if (hayvan.Durum != HayvanDurumu.Aktif)
             hayvan.GrupId = null;
 
-        GrubuDenetle(isBirimi, hayvan);
+        GrubuDenetle(isBirimi, hayvan, eski);
         AnneyiDenetle(hayvanlar, hayvan);
 
         // Yavrusu olan bir hayvan sonradan erkek ya da başka tür yapılamaz.
@@ -136,7 +123,7 @@ public class HayvanServisi : BaseServis<Hayvan>
             throw new IsKuraliException("Bu hayvanın kayıtlı yavrusu var; cinsiyeti erkek yapılamaz ve türü değiştirilemez.");
     }
 
-    private static void GrubuDenetle(IIsBirimi isBirimi, Hayvan hayvan)
+    private static void GrubuDenetle(IIsBirimi isBirimi, Hayvan hayvan, Hayvan? eski)
     {
         if (hayvan.GrupId is not int grupId)
             return;
@@ -146,6 +133,14 @@ public class HayvanServisi : BaseServis<Hayvan>
 
         if (grup.HayvanTuruId != hayvan.HayvanTuruId)
             throw new IsKuraliException($"\"{grup.Ad}\" grubu farklı bir hayvan türüne ait.");
+
+        // Hayvan bu gruba yeni giriyorsa grubun padoğunda yer olmalı.
+        if (grupId != eski?.GrupId && grup.PadokId is int padokId)
+        {
+            int id = hayvan.Id;
+            int digerleri = isBirimi.Repo<Hayvan>().Say(h => h.Grup!.PadokId == padokId && h.Id != id);
+            PadokServisi.KapasiteyiDenetle(isBirimi.Repo<Padok>().Getir(padokId)!, digerleri + 1);
+        }
     }
 
     private static void AnneyiDenetle(IRepository<Hayvan> hayvanlar, Hayvan hayvan)
