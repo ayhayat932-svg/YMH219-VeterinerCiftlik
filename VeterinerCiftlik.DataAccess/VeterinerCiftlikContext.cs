@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.DataAccess;
 
@@ -79,6 +80,15 @@ public class VeterinerCiftlikContext : DbContext
         // Aynı tür adı ve yem adı iki kez girilmesin.
         modelBuilder.Entity<HayvanTuru>().HasIndex(x => x.Ad).IsUnique();
         modelBuilder.Entity<Yem>().HasIndex(x => x.Ad).IsUnique();
+
+        // ---- Başlangıç verisi (seed) ----
+        // Migration ile birlikte eklenir. Tarih sabit olmalı: DateTime.Now yazılsaydı
+        // EF Core her seferinde "veri değişti" sanıp yeni migration isterdi.
+        var kurulumTarihi = new DateTime(2026, 12, 1);
+        modelBuilder.Entity<HayvanTuru>().HasData(
+            new HayvanTuru { Id = 1, Ad = "Sığır", Kategori = HayvanKategorisi.Buyukbas, OlusturmaTarihi = kurulumTarihi },
+            new HayvanTuru { Id = 2, Ad = "Koyun", Kategori = HayvanKategorisi.Kucukbas, OlusturmaTarihi = kurulumTarihi },
+            new HayvanTuru { Id = 3, Ad = "Keçi", Kategori = HayvanKategorisi.Kucukbas, OlusturmaTarihi = kurulumTarihi });
 
         // ---- Silme davranışı ----
         // Varsayılan "Cascade" bir kaydı silince ona bağlı tüm kayıtları da siler

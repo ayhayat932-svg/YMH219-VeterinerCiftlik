@@ -240,6 +240,29 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("HayvanTurleri");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Sığır",
+                            Kategori = 1,
+                            OlusturmaTarihi = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Koyun",
+                            Kategori = 2,
+                            OlusturmaTarihi = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Keçi",
+                            Kategori = 2,
+                            OlusturmaTarihi = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        });
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Padok", b =>
