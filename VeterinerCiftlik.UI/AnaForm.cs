@@ -12,9 +12,17 @@ namespace VeterinerCiftlik.UI;
 /// </summary>
 public partial class AnaForm : RibbonForm
 {
+    /// <summary>Hangi buton hangi ekranı açar. Yeni ekran eklemek için buraya bir satır yazmak yeterlidir.</summary>
+    private readonly Dictionary<BarItem, Action> _ekranlar;
+
     public AnaForm()
     {
         InitializeComponent();
+        _ekranlar = new Dictionary<BarItem, Action>
+        {
+            [btnHayvanlar] = FormAc<HayvanListeForm>
+        };
+        tabbedMdiManager.SelectedPageChanged += (_, _) => (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
         IkonlariYukle();
         lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
     }
@@ -78,9 +86,9 @@ public partial class AnaForm : RibbonForm
 
         lblDurum.Caption = e.Item.Caption;
 
-        if (e.Item == btnHayvanlar)
+        if (_ekranlar.TryGetValue(e.Item, out Action? ekraniAc))
         {
-            FormAc<HayvanListeForm>();
+            ekraniAc();
             return;
         }
 

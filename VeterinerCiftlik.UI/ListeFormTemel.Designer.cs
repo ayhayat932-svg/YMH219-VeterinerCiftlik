@@ -1,6 +1,6 @@
 namespace VeterinerCiftlik.UI
 {
-    partial class HayvanListeForm
+    partial class ListeFormTemel
     {
         /// <summary>
         /// Required designer variable.
@@ -35,17 +35,6 @@ namespace VeterinerCiftlik.UI
             btnYenile = new DevExpress.XtraEditors.SimpleButton();
             gridControl = new DevExpress.XtraGrid.GridControl();
             gridView = new DevExpress.XtraGrid.Views.Grid.GridView();
-            colKupeNo = new DevExpress.XtraGrid.Columns.GridColumn();
-            colTur = new DevExpress.XtraGrid.Columns.GridColumn();
-            colIrk = new DevExpress.XtraGrid.Columns.GridColumn();
-            colCinsiyet = new DevExpress.XtraGrid.Columns.GridColumn();
-            colDogumTarihi = new DevExpress.XtraGrid.Columns.GridColumn();
-            colYasAy = new DevExpress.XtraGrid.Columns.GridColumn();
-            colGirisTarihi = new DevExpress.XtraGrid.Columns.GridColumn();
-            colGirisKilosu = new DevExpress.XtraGrid.Columns.GridColumn();
-            colGrup = new DevExpress.XtraGrid.Columns.GridColumn();
-            colAnne = new DevExpress.XtraGrid.Columns.GridColumn();
-            colDurum = new DevExpress.XtraGrid.Columns.GridColumn();
             ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
             pnlUst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)gridControl).BeginInit();
@@ -115,10 +104,10 @@ namespace VeterinerCiftlik.UI
             //
             // gridView
             //
-            gridView.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colKupeNo, colTur, colIrk, colCinsiyet, colDogumTarihi, colYasAy, colGirisTarihi, colGirisKilosu, colGrup, colAnne, colDurum });
             gridView.GridControl = gridControl;
             gridView.GroupPanelText = "Gruplamak için bir sütun başlığını buraya sürükleyin";
             gridView.Name = "gridView";
+            gridView.OptionsBehavior.AutoExpandAllGroups = true;
             gridView.OptionsBehavior.Editable = false;
             gridView.OptionsFind.AlwaysVisible = true;
             gridView.OptionsFind.FindNullPrompt = "Aranacak metni yazın...";
@@ -129,110 +118,37 @@ namespace VeterinerCiftlik.UI
             gridView.FocusedRowObjectChanged += GridView_FocusedRowObjectChanged;
             gridView.DoubleClick += GridView_DoubleClick;
             //
-            // colKupeNo
             //
-            colKupeNo.Caption = "Küpe No";
-            colKupeNo.FieldName = "KupeNo";
-            colKupeNo.Name = "colKupeNo";
-            colKupeNo.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Count, "KupeNo", "Toplam: {0}") });
-            colKupeNo.Visible = true;
-            colKupeNo.VisibleIndex = 0;
             //
-            // colTur
             //
-            colTur.Caption = "Tür";
-            colTur.FieldName = "HayvanTuru.Ad";
-            colTur.Name = "colTur";
-            colTur.Visible = true;
-            colTur.VisibleIndex = 1;
             //
-            // colIrk
             //
-            colIrk.Caption = "Irk";
-            colIrk.FieldName = "Irk";
-            colIrk.Name = "colIrk";
-            colIrk.Visible = true;
-            colIrk.VisibleIndex = 2;
             //
-            // colCinsiyet
             //
-            colCinsiyet.Caption = "Cinsiyet";
-            colCinsiyet.FieldName = "Cinsiyet";
-            colCinsiyet.Name = "colCinsiyet";
-            colCinsiyet.Visible = true;
-            colCinsiyet.VisibleIndex = 3;
             //
-            // colDogumTarihi
             //
-            colDogumTarihi.Caption = "Doğum Tarihi";
-            colDogumTarihi.DisplayFormat.FormatString = "dd.MM.yyyy";
-            colDogumTarihi.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            colDogumTarihi.FieldName = "DogumTarihi";
-            colDogumTarihi.Name = "colDogumTarihi";
-            colDogumTarihi.Visible = true;
-            colDogumTarihi.VisibleIndex = 4;
             //
-            // colYasAy
             //
-            colYasAy.Caption = "Yaş (Ay)";
-            colYasAy.FieldName = "YasAy";
-            colYasAy.Name = "colYasAy";
-            colYasAy.Visible = true;
-            colYasAy.VisibleIndex = 5;
             //
-            // colGirisTarihi
             //
-            colGirisTarihi.Caption = "Giriş Tarihi";
-            colGirisTarihi.DisplayFormat.FormatString = "dd.MM.yyyy";
-            colGirisTarihi.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            colGirisTarihi.FieldName = "GirisTarihi";
-            colGirisTarihi.Name = "colGirisTarihi";
-            colGirisTarihi.Visible = true;
-            colGirisTarihi.VisibleIndex = 6;
             //
-            // colGirisKilosu
             //
-            colGirisKilosu.Caption = "Giriş Kilosu";
-            colGirisKilosu.DisplayFormat.FormatString = "{0:n2} kg";
-            colGirisKilosu.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
-            colGirisKilosu.FieldName = "GirisKilosu";
-            colGirisKilosu.Name = "colGirisKilosu";
-            colGirisKilosu.Visible = true;
-            colGirisKilosu.VisibleIndex = 7;
             //
-            // colGrup
             //
-            colGrup.Caption = "Grup";
-            colGrup.FieldName = "Grup.Ad";
-            colGrup.Name = "colGrup";
-            colGrup.Visible = true;
-            colGrup.VisibleIndex = 8;
             //
-            // colAnne
             //
-            colAnne.Caption = "Anne Küpe No";
-            colAnne.FieldName = "Anne.KupeNo";
-            colAnne.Name = "colAnne";
-            colAnne.Visible = true;
-            colAnne.VisibleIndex = 9;
             //
-            // colDurum
             //
-            colDurum.Caption = "Durum";
-            colDurum.FieldName = "Durum";
-            colDurum.Name = "colDurum";
-            colDurum.Visible = true;
-            colDurum.VisibleIndex = 10;
             //
-            // HayvanListeForm
+            // ListeFormTemel
             //
             AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1100, 600);
             Controls.Add(gridControl);
             Controls.Add(pnlUst);
-            Name = "HayvanListeForm";
-            Text = "Hayvanlar";
+            Name = "ListeFormTemel";
+            Text = "Liste";
             ((System.ComponentModel.ISupportInitialize)pnlUst).EndInit();
             pnlUst.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)gridControl).EndInit();
@@ -249,16 +165,5 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraEditors.SimpleButton btnYenile;
         private DevExpress.XtraGrid.GridControl gridControl;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView;
-        private DevExpress.XtraGrid.Columns.GridColumn colKupeNo;
-        private DevExpress.XtraGrid.Columns.GridColumn colTur;
-        private DevExpress.XtraGrid.Columns.GridColumn colIrk;
-        private DevExpress.XtraGrid.Columns.GridColumn colCinsiyet;
-        private DevExpress.XtraGrid.Columns.GridColumn colDogumTarihi;
-        private DevExpress.XtraGrid.Columns.GridColumn colYasAy;
-        private DevExpress.XtraGrid.Columns.GridColumn colGirisTarihi;
-        private DevExpress.XtraGrid.Columns.GridColumn colGirisKilosu;
-        private DevExpress.XtraGrid.Columns.GridColumn colGrup;
-        private DevExpress.XtraGrid.Columns.GridColumn colAnne;
-        private DevExpress.XtraGrid.Columns.GridColumn colDurum;
     }
 }

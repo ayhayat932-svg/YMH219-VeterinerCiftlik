@@ -1,0 +1,174 @@
+using DevExpress.Data;
+using DevExpress.Utils;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Repository;
+using DevExpress.XtraGrid.Columns;
+using DevExpress.XtraGrid.Views.Base;
+using VeterinerCiftlik.Entities;
+
+namespace VeterinerCiftlik.UI;
+
+/// <summary>
+/// Tüm liste ekranlarının ortak atası: butonlar, grid, yenileme ve silme akışı burada.
+/// Alt sınıf sadece sütunlarını ve hangi servisi kullanacağını söyler.
+/// Abstract olması daha doğru olurdu, ancak Visual Studio tasarımcısı soyut formu açamadığı için
+/// alt sınıfların doldurması gereken metotlar virtual yazıldı.
+/// </summary>
+public partial class ListeFormTemel : XtraForm
+{
+    private bool _yuklendi;
+
+    public ListeFormTemel()
+    {
+        InitializeComponent();
+    }
+
+    // ---- Alt sınıfların dolduracağı metotlar ----
+
+    protected virtual IReadOnlyList<BaseEntity> VerileriGetir() => throw new NotImplementedException();
+
+    /// <param name="kayitId">Null ise yeni kayıt.</param>
+    protected virtual DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) => throw new NotImplementedException();
+
+    protected virtual void KaydiSil(int id) => throw new NotImplementedException();
+
+    // ---- Sütun yardımcıları ----
+
+    /// <param name="alan">Property adı. Noktayla bağlı kayda geçilebilir: "HayvanTuru.Ad".</param>
+    protected GridColumn SutunEkle(string alan, string baslik, string? bicim = null)
+    {
+        GridColumn sutun = gridView.Columns.AddVisible(alan, baslik);
+
+        if (bicim is not null)
+        {
+            sutun.DisplayFormat.FormatType = FormatType.Custom;
+            sutun.DisplayFormat.FormatString = bicim;
+        }
+
+        // İlk sütunun altında toplam kayıt sayısı görünür.
+        if (gridView.Columns.Count == 1)
+            sutun.Summary.Add(SummaryItemType.Count, alan, "Toplam: {0}");
+
+        return sutun;
+    }
+
+    protected void TarihSutunuEkle(string alan, string baslik)
+    {
+        GridColumn sutun = SutunEkle(alan, baslik);
+        sutun.DisplayFormat.FormatType = FormatType.DateTime;
+        sutun.DisplayFormat.FormatString = "dd.MM.yyyy";
+    }
+
+    /// <summary>Sütunda "Disi" yerine enum'daki [Display(Name = "Dişi")] adını gösterir.</summary>
+    protected void EnumSutunuEkle<TEnum>(string alan, string baslik) where TEnum : struct, Enum
+    {
+        var editor = new RepositoryItemImageComboBox();
+        editor.Items.AddEnum(typeof(TEnum));
+        gridControl.RepositoryItems.Add(editor);
+        SutunEkle(alan, baslik).ColumnEdit = editor;
+    }
+
+    // ---- Ortak akış ----
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (DesignMode) // Visual Studio tasarımcısında veritabanına bağlanma.
+            return;
+
+        ListeyiYenile();
+        _yuklendi = true;
+    }
+
+    /// <summary>
+    /// Kullanıcı bu sekmeye geri döndüğünde ana form çağırır.
+    /// Örnek: gruplar sekmesinde adı değişen grup, hayvan listesinde de güncel görünsün.
+    /// </summary>
+    public void SekmeyeDonuldu()
+    {
+        if (_yuklendi)
+            ListeyiYenile();
+    }
+
+    private BaseEntity? SeciliKayit => gridView.GetFocusedRow() as BaseEntity;
+
+    private void ListeyiYenile(int? secilecekId = null)
+    {
+        try
+        {
+            int? id = secilecekId ?? SeciliKayit?.Id;
+            IReadOnlyList<BaseEntity> kayitlar = VerileriGetir();
+            gridControl.DataSource = kayitlar;
+
+            // Yenilemeden sonra kullanıcı aynı satırda kalsın.
+            int sira = kayitlar.ToList().FindIndex(k => k.Id == id);
+            if (sira >= 0)
+                gridView.FocusedRowHandle = gridView.GetRowHandle(sira);
+
+            ButonlariGuncelle();
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+
+    private void ButonlariGuncelle()
+    {
+        bool seciliVar = SeciliKayit is not null;
+        btnDuzenle.Enabled = seciliVar;
+        btnSil.Enabled = seciliVar;
+    }
+
+    private void DuzenlemeFormunuAc(int? kayitId)
+    {
+        using DuzenlemeFormTemel form = DuzenlemeFormuOlustur(kayitId);
+        if (form.ShowDialog(this) == DialogResult.OK)
+            ListeyiYenile(form.KaydedilenId);
+    }
+
+    private void SeciliyiDuzenle()
+    {
+        if (SeciliKayit is BaseEntity kayit)
+            DuzenlemeFormunuAc(kayit.Id);
+    }
+
+    // ---- Olaylar ----
+
+    private void BtnYeni_Click(object sender, EventArgs e) => DuzenlemeFormunuAc(null);
+
+    private void BtnDuzenle_Click(object sender, EventArgs e) => SeciliyiDuzenle();
+
+    private void BtnYenile_Click(object sender, EventArgs e) => ListeyiYenile();
+
+    private void BtnSil_Click(object sender, EventArgs e)
+    {
+        if (SeciliKayit is not BaseEntity kayit)
+            return;
+
+        // {kayit}: entity'nin ToString() metodu çalışır (hayvanda küpe no, diğerlerinde ad).
+        if (!Mesajlar.Onayla(this, $"{kayit} silinsin mi?\nBu işlem geri alınamaz."))
+            return;
+
+        try
+        {
+            KaydiSil(kayit.Id);
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+
+        ListeyiYenile();
+    }
+
+    private void GridView_DoubleClick(object sender, EventArgs e)
+    {
+        // Başlığa ya da boş alana çift tıklanınca form açılmasın, sadece satırda açılsın.
+        var konum = gridView.CalcHitInfo(gridControl.PointToClient(MousePosition));
+        if (konum.InDataRow)
+            SeciliyiDuzenle();
+    }
+
+    private void GridView_FocusedRowObjectChanged(object sender, FocusedRowObjectChangedEventArgs e) => ButonlariGuncelle();
+}
