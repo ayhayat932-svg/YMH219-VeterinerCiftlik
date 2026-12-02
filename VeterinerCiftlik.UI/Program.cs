@@ -1,4 +1,5 @@
 using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors.Controls;
 
 namespace VeterinerCiftlik.UI;
 
@@ -16,6 +17,7 @@ static class Program
 
         // DevExpress teması (skin): tüm DevExpress kontrollerinin görünümünü tek yerden belirler.
         UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        Localizer.Active = new TurkceLocalizer();
 
         Application.Run(new AnaForm());
     }

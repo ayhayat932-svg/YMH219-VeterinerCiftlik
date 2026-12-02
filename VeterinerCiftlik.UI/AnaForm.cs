@@ -52,7 +52,7 @@ public partial class AnaForm : RibbonForm
     /// Generic yardımcı metot: T türündeki formu ana formun içinde sekme olarak açar.
     /// Form zaten açıksa ikinci kopyasını açmaz, mevcut sekmeyi öne getirir.
     /// "where T : Form, new()" kısıtı: T bir Form olmalı ve parametresiz kurucusu bulunmalı.
-    /// Kullanım (ekranlar eklendikçe): FormAc&lt;HayvanListeForm&gt;();
+    /// Kullanım: FormAc&lt;HayvanListeForm&gt;();
     /// </summary>
     private void FormAc<T>() where T : Form, new()
     {
@@ -77,6 +77,13 @@ public partial class AnaForm : RibbonForm
             return;
 
         lblDurum.Caption = e.Item.Caption;
+
+        if (e.Item == btnHayvanlar)
+        {
+            FormAc<HayvanListeForm>();
+            return;
+        }
+
         XtraMessageBox.Show(this,
             $"\"{e.Item.Caption}\" ekranı henüz hazırlanmadı.",
             "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
