@@ -92,7 +92,8 @@ public class Hayvan : BaseEntity
     [NotMapped]
     public int? YasAy => DogumTarihi is null
         ? null
-        : (DateTime.Today.Year - DogumTarihi.Value.Year) * 12 + DateTime.Today.Month - DogumTarihi.Value.Month;
+        : (DateTime.Today.Year - DogumTarihi.Value.Year) * 12 + DateTime.Today.Month - DogumTarihi.Value.Month
+          - (DateTime.Today.Day < DogumTarihi.Value.Day ? 1 : 0); // Son ay henüz dolmadıysa sayma.
 
     public override string ToString() => KupeNo;
 }
