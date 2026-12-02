@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\VeterinerCiftlik.DataAccess\VeterinerCiftlik.DataAccess.csproj" />
+    <!-- PrivateAssets="compile": DataAccess sınıfları Business'ı kullanan UI projesine sızmaz. -->
+    <ProjectReference Include="..\VeterinerCiftlik.DataAccess\VeterinerCiftlik.DataAccess.csproj" PrivateAssets="compile" />
     <ProjectReference Include="..\VeterinerCiftlik.Entities\VeterinerCiftlik.Entities.csproj" />
   </ItemGroup>
 
