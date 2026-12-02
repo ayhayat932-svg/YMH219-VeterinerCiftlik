@@ -9,23 +9,17 @@ namespace VeterinerCiftlik.Business;
 /// Entity'ler tek alanı denetler ("kilo sıfırdan büyük olmalı"),
 /// servis ise alanlar ve kayıtlar arası kuralları ("anne aynı türden dişi olmalı").
 /// </summary>
-public class HayvanServisi
+public class HayvanServisi : BaseServis<Hayvan>
 {
     // ---- Listeleme ----
 
-    public List<Hayvan> Listele()
+    public override List<Hayvan> Listele()
     {
         using var isBirimi = new IsBirimi();
         return isBirimi.Repo<Hayvan>()
             .Listele(null, h => h.HayvanTuru, h => h.Grup, h => h.Anne)
             .OrderBy(h => h.KupeNo)
             .ToList();
-    }
-
-    public Hayvan Getir(int id)
-    {
-        using var isBirimi = new IsBirimi();
-        return KayitliHayvan(isBirimi, id);
     }
 
     public List<HayvanTuru> TurleriListele()
@@ -51,29 +45,49 @@ public class HayvanServisi
             .ToList();
     }
 
-    // ---- Ekle / Güncelle / Sil ----
+    // ---- Ekle / Güncelle / Sil adımlarının hayvana özel kısımları ----
 
-    public void Ekle(Hayvan hayvan)
+    private protected override string AyniKayitMesaji(Hayvan hayvan) =>
+        $"{hayvan.KupeNo} küpe numarası başka bir hayvanda kayıtlı.";
+
+    // Silme sadece yanlış girilmiş kayıtlar içindir; bağlı kaydı olan hayvanı veritabanı (Restrict) sildirmez.
+    private protected override string SilinememeNedeni =>
+        "bu hayvana bağlı kayıtlar (tartım, süt, sağlık, aşı, yavru...) var.\n" +
+        "Hayvan satıldıysa ya da öldüyse silmek yerine durumunu değiştirin.";
+
+    private protected override void EklemedenOnce(Hayvan hayvan)
     {
-        using var isBirimi = new IsBirimi();
-        KurallariDenetle(isBirimi, hayvan);
-
         if (hayvan.GrupId is int grupId)
             hayvan.GrupGecmisleri.Add(new GrupGecmisi { GrupId = grupId, GirisTarihi = hayvan.GirisTarihi });
-
-        isBirimi.Repo<Hayvan>().Ekle(hayvan);
-        Kaydet(isBirimi, hayvan);
     }
 
-    public void Guncelle(Hayvan yeni)
+    /// <summary>Grup değiştiyse eski grubun geçmiş kaydını kapatır, yeni grup için kayıt açar.</summary>
+    private protected override void GuncellemedenOnce(IIsBirimi isBirimi, Hayvan yeni, Hayvan kayitli)
     {
-        using var isBirimi = new IsBirimi();
-        Hayvan kayitli = KayitliHayvan(isBirimi, yeni.Id);
-        KurallariDenetle(isBirimi, yeni);
+        if (yeni.GrupId == kayitli.GrupId)
+            return;
 
-        if (kayitli.GrupId != yeni.GrupId)
-            GrupDegisikliginiIsle(isBirimi, kayitli.Id, yeni.GrupId);
+        int id = kayitli.Id;
+        var gecmisRepo = isBirimi.Repo<GrupGecmisi>();
 
+        foreach (GrupGecmisi acik in gecmisRepo.Bul(g => g.HayvanId == id && g.CikisTarihi == null))
+            acik.CikisTarihi = DateTime.Today;
+
+        if (yeni.GrupId is int grupId)
+            gecmisRepo.Ekle(new GrupGecmisi { HayvanId = id, GrupId = grupId, GirisTarihi = DateTime.Today });
+    }
+
+    /// <summary>Grup geçmişini sistem kendisi oluşturduğu için hayvanla birlikte silinir.</summary>
+    private protected override void SilmedenOnce(IIsBirimi isBirimi, Hayvan hayvan)
+    {
+        int id = hayvan.Id;
+        var gecmisRepo = isBirimi.Repo<GrupGecmisi>();
+        foreach (GrupGecmisi gecmis in gecmisRepo.Bul(g => g.HayvanId == id))
+            gecmisRepo.Sil(gecmis);
+    }
+
+    private protected override void Aktar(Hayvan yeni, Hayvan kayitli)
+    {
         kayitli.KupeNo = yeni.KupeNo;
         kayitli.HayvanTuruId = yeni.HayvanTuruId;
         kayitli.Irk = yeni.Irk;
@@ -84,41 +98,11 @@ public class HayvanServisi
         kayitli.Durum = yeni.Durum;
         kayitli.GrupId = yeni.GrupId;
         kayitli.AnneId = yeni.AnneId;
-
-        Kaydet(isBirimi, yeni);
-    }
-
-    /// <summary>
-    /// Sadece yanlış girilmiş kayıtlar içindir. Tartım, süt, sağlık gibi kaydı ya da yavrusu olan
-    /// hayvanı veritabanı (Restrict) sildirmez; satılan/ölen hayvanın durumu değiştirilmelidir.
-    /// </summary>
-    public void Sil(int id)
-    {
-        using var isBirimi = new IsBirimi();
-        Hayvan hayvan = KayitliHayvan(isBirimi, id);
-
-        // Grup geçmişini sistem kendisi oluşturduğu için hayvanla birlikte silinir.
-        var gecmisRepo = isBirimi.Repo<GrupGecmisi>();
-        foreach (GrupGecmisi gecmis in gecmisRepo.Bul(g => g.HayvanId == id))
-            gecmisRepo.Sil(gecmis);
-
-        isBirimi.Repo<Hayvan>().Sil(hayvan);
-
-        try
-        {
-            isBirimi.Kaydet();
-        }
-        catch (VeritabaniException ex) when (ex.Tur == VeritabaniHataTuru.IliskiIhlali)
-        {
-            throw new IsKuraliException(
-                $"{hayvan.KupeNo} silinemez: bu hayvana bağlı kayıtlar (tartım, süt, sağlık, aşı, yavru...) var.\n" +
-                "Hayvan satıldıysa ya da öldüyse silmek yerine durumunu değiştirin.", ex);
-        }
     }
 
     // ---- İş kuralları ----
 
-    private static void KurallariDenetle(IIsBirimi isBirimi, Hayvan hayvan)
+    private protected override void KurallariDenetle(IIsBirimi isBirimi, Hayvan hayvan, Hayvan? eski)
     {
         var hayvanlar = isBirimi.Repo<Hayvan>();
 
@@ -130,7 +114,7 @@ public class HayvanServisi
             throw new IsKuraliException("Küpe numarası boş bırakılamaz.");
 
         if (hayvanlar.VarMi(h => h.KupeNo == kupeNo && h.Id != id))
-            throw new IsKuraliException(AyniKupeMesaji(kupeNo));
+            throw new IsKuraliException(AyniKayitMesaji(hayvan));
 
         if (isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId) is null)
             throw new IsKuraliException("Hayvan türü seçilmelidir.");
@@ -185,37 +169,4 @@ public class HayvanServisi
                 throw new IsKuraliException("Bir hayvan kendi soyundan gelen bir hayvanın yavrusu olamaz.");
         }
     }
-
-    /// <summary>Eski grubun geçmiş kaydını kapatır, yeni grup için kayıt açar.</summary>
-    private static void GrupDegisikliginiIsle(IIsBirimi isBirimi, int hayvanId, int? yeniGrupId)
-    {
-        var gecmisRepo = isBirimi.Repo<GrupGecmisi>();
-
-        foreach (GrupGecmisi acik in gecmisRepo.Bul(g => g.HayvanId == hayvanId && g.CikisTarihi == null))
-            acik.CikisTarihi = DateTime.Today;
-
-        if (yeniGrupId is int grupId)
-            gecmisRepo.Ekle(new GrupGecmisi { HayvanId = hayvanId, GrupId = grupId, GirisTarihi = DateTime.Today });
-    }
-
-    // ---- Yardımcılar ----
-
-    private static Hayvan KayitliHayvan(IIsBirimi isBirimi, int id) =>
-        isBirimi.Repo<Hayvan>().Getir(id)
-        ?? throw new IsKuraliException("Hayvan kaydı bulunamadı, silinmiş olabilir. Listeyi yenileyin.");
-
-    private static void Kaydet(IIsBirimi isBirimi, Hayvan hayvan)
-    {
-        try
-        {
-            isBirimi.Kaydet();
-        }
-        catch (VeritabaniException ex) when (ex.Tur == VeritabaniHataTuru.BenzersizlikIhlali)
-        {
-            // Denetim ile kayıt arasında başka biri aynı küpeyi girdiyse son sözü veritabanı söyler.
-            throw new IsKuraliException(AyniKupeMesaji(hayvan.KupeNo), ex);
-        }
-    }
-
-    private static string AyniKupeMesaji(string kupeNo) => $"{kupeNo} küpe numarası başka bir hayvanda kayıtlı.";
 }
