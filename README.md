@@ -49,6 +49,7 @@ Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinFor
 - [x] DbContext ve ilk migration
 - [x] Ribbon menülü ana form
 - [x] Hayvan CRUD ekranı
+- [x] Padok, grup ve hayvan türü ekranları
 - [ ] Besi takibi (tartım, yemleme, yem dönüşüm oranı)
 - [ ] Sağlık ve aşı takibi
 - [ ] Uyarı sistemi

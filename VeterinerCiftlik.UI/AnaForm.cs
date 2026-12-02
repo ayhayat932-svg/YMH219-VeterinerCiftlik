@@ -20,7 +20,10 @@ public partial class AnaForm : RibbonForm
         InitializeComponent();
         _ekranlar = new Dictionary<BarItem, Action>
         {
-            [btnHayvanlar] = FormAc<HayvanListeForm>
+            [btnHayvanlar] = FormAc<HayvanListeForm>,
+            [btnGruplar] = FormAc<GrupListeForm>,
+            [btnPadoklar] = FormAc<PadokListeForm>,
+            [btnHayvanTurleri] = FormAc<HayvanTuruListeForm>
         };
         tabbedMdiManager.SelectedPageChanged += (_, _) => (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
         IkonlariYukle();
