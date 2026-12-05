@@ -58,7 +58,7 @@ public partial class DuzenlemeFormTemel : XtraForm
     /// Entity'nin property'si geçersiz değeri reddederse (ArgumentException)
     /// ilgili kutunun yanında kırmızı hata simgesi gösterilir.
     /// </summary>
-    protected void Aktar(BaseEdit kutu, Action atama)
+    protected void Aktar(Control kutu, Action atama)
     {
         try
         {
