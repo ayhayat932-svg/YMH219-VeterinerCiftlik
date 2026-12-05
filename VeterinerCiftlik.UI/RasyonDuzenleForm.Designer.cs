@@ -77,7 +77,7 @@ namespace VeterinerCiftlik.UI
             // 
             gvSatirlar.GridControl = grdSatirlar;
             gvSatirlar.Name = "gvSatirlar";
-            gvSatirlar.NewItemRowText = "Yeni satÄ±r eklemek iÃ§in buraya tÄ±klayÄ±n";
+            gvSatirlar.NewItemRowText = "Yeni satır için buraya tıklayın  •  Seçili satırı silmek için Delete";
             gvSatirlar.OptionsView.NewItemRowPosition = DevExpress.XtraGrid.Views.Grid.NewItemRowPosition.Bottom;
             gvSatirlar.OptionsView.ShowGroupPanel = false;
             gvSatirlar.OptionsView.ShowFooter = true;
@@ -97,7 +97,7 @@ namespace VeterinerCiftlik.UI
             itemAd.Location = new System.Drawing.Point(0, 0);
             itemAd.Name = "itemAd";
             itemAd.Size = new System.Drawing.Size(440, 36);
-            itemAd.Text = "Rasyon AdÄ± *";
+            itemAd.Text = "Rasyon Adı *";
             // 
             // itemAciklama
             // 
@@ -105,7 +105,7 @@ namespace VeterinerCiftlik.UI
             itemAciklama.Location = new System.Drawing.Point(0, 36);
             itemAciklama.Name = "itemAciklama";
             itemAciklama.Size = new System.Drawing.Size(440, 72);
-            itemAciklama.Text = "AÃ§Ä±klama";
+            itemAciklama.Text = "Açıklama";
             // 
             // itemSatirlar
             // 
@@ -114,7 +114,7 @@ namespace VeterinerCiftlik.UI
             itemSatirlar.Name = "itemSatirlar";
             itemSatirlar.Size = new System.Drawing.Size(440, 250);
             itemSatirlar.TextLocation = DevExpress.Utils.Locations.Top;
-            itemSatirlar.Text = "Yemler (hayvan baÅŸÄ± gÃ¼nlÃ¼k) *";
+            itemSatirlar.Text = "Yemler *";
             // 
             // boslukAlt
             // 
