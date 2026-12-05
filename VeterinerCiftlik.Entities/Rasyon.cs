@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace VeterinerCiftlik.Entities;
 
 /// <summary>
@@ -23,6 +25,15 @@ public class Rasyon : BaseEntity
 
     public ICollection<RasyonDetay> Detaylar { get; set; } = new List<RasyonDetay>();
     public ICollection<Grup> Gruplar { get; set; } = new List<Grup>();
+
+    // ---- Hesaplanan özellikler (satırlar ve yemleri yüklenmişse doğrudur; RasyonServisi.Listele yükler) ----
+
+    [NotMapped]
+    public decimal HayvanBasiGunlukKg => Detaylar.Sum(d => d.HayvanBasiGunlukKg);
+
+    /// <summary>Bir hayvanın bu rasyonla günlük yem maliyeti (TL) = Σ (kg × kg fiyatı).</summary>
+    [NotMapped]
+    public decimal HayvanBasiGunlukMaliyet => Detaylar.Sum(d => d.HayvanBasiGunlukKg * (d.Yem?.BirimFiyat ?? 0));
 
     public override string ToString() => Ad;
 }
