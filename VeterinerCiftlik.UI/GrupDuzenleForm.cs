@@ -20,6 +20,7 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
     {
         lkpTur.Properties.DataSource = new HayvanTuruServisi().Listele();
         lkpPadok.Properties.DataSource = new PadokServisi().Listele();
+        lkpRasyon.Properties.DataSource = new RasyonServisi().Listele();
 
         if (KayitId is not int id)
         {
@@ -34,6 +35,7 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
         lkpTur.EditValue = grup.HayvanTuruId;
         cmbAmac.EditValue = grup.Amac;
         lkpPadok.EditValue = grup.PadokId;
+        lkpRasyon.EditValue = grup.RasyonId;
     }
 
     protected override BaseEntity FormdanOku()
@@ -43,6 +45,7 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
         Aktar(lkpTur, () => grup.HayvanTuruId = SecilenId(lkpTur, "Hayvan türü"));
         Aktar(cmbAmac, () => grup.Amac = (GrupAmaci)cmbAmac.EditValue);
         Aktar(lkpPadok, () => grup.PadokId = lkpPadok.EditValue as int?);
+        Aktar(lkpRasyon, () => grup.RasyonId = lkpRasyon.EditValue as int?);
         return grup;
     }
 

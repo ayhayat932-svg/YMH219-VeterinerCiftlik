@@ -15,11 +15,13 @@ namespace VeterinerCiftlik.UI
             lkpTur = new DevExpress.XtraEditors.LookUpEdit();
             cmbAmac = new DevExpress.XtraEditors.ImageComboBoxEdit();
             lkpPadok = new DevExpress.XtraEditors.LookUpEdit();
+            lkpRasyon = new DevExpress.XtraEditors.LookUpEdit();
             layoutRoot = new DevExpress.XtraLayout.LayoutControlGroup();
             itemAd = new DevExpress.XtraLayout.LayoutControlItem();
             itemTur = new DevExpress.XtraLayout.LayoutControlItem();
             itemAmac = new DevExpress.XtraLayout.LayoutControlItem();
             itemPadok = new DevExpress.XtraLayout.LayoutControlItem();
+            itemRasyon = new DevExpress.XtraLayout.LayoutControlItem();
             boslukAlt = new DevExpress.XtraLayout.EmptySpaceItem();
             ((System.ComponentModel.ISupportInitialize)layoutControl).BeginInit();
             layoutControl.SuspendLayout();
@@ -27,11 +29,13 @@ namespace VeterinerCiftlik.UI
             ((System.ComponentModel.ISupportInitialize)lkpTur.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)cmbAmac.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)lkpPadok.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)lkpRasyon.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemAd).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemTur).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemAmac).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemPadok).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)itemRasyon).BeginInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).BeginInit();
             SuspendLayout();
             // 
@@ -42,11 +46,12 @@ namespace VeterinerCiftlik.UI
             layoutControl.Controls.Add(lkpTur);
             layoutControl.Controls.Add(cmbAmac);
             layoutControl.Controls.Add(lkpPadok);
+            layoutControl.Controls.Add(lkpRasyon);
             layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
             layoutControl.Location = new System.Drawing.Point(0, 0);
             layoutControl.Name = "layoutControl";
             layoutControl.Root = layoutRoot;
-            layoutControl.Size = new System.Drawing.Size(460, 174);
+            layoutControl.Size = new System.Drawing.Size(460, 210);
             layoutControl.TabIndex = 0;
             // 
             // txtAd
@@ -94,13 +99,27 @@ namespace VeterinerCiftlik.UI
             lkpPadok.TabIndex = 3;
             lkpPadok.ButtonClick += Lookup_ButtonClick;
             // 
+            // lkpRasyon
+            // 
+            lkpRasyon.Location = new System.Drawing.Point(120, 156);
+            lkpRasyon.Name = "lkpRasyon";
+            lkpRasyon.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Clear) });
+            lkpRasyon.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Ad", "Rasyon"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("HayvanBasiGunlukKg", "Günlük kg / hayvan"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("HayvanBasiGunlukMaliyet", "Günlük TL / hayvan") });
+            lkpRasyon.Properties.DisplayMember = "Ad";
+            lkpRasyon.Properties.NullText = "Rasyon yok";
+            lkpRasyon.Properties.ValueMember = "Id";
+            lkpRasyon.Size = new System.Drawing.Size(328, 28);
+            lkpRasyon.StyleController = layoutControl;
+            lkpRasyon.TabIndex = 4;
+            lkpRasyon.ButtonClick += Lookup_ButtonClick;
+            // 
             // layoutRoot
             // 
             layoutRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             layoutRoot.GroupBordersVisible = false;
-            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemAd, itemTur, itemAmac, itemPadok, boslukAlt });
+            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemAd, itemTur, itemAmac, itemPadok, itemRasyon, boslukAlt });
             layoutRoot.Name = "layoutRoot";
-            layoutRoot.Size = new System.Drawing.Size(460, 174);
+            layoutRoot.Size = new System.Drawing.Size(460, 210);
             layoutRoot.TextVisible = false;
             // 
             // itemAd
@@ -135,9 +154,17 @@ namespace VeterinerCiftlik.UI
             itemPadok.Size = new System.Drawing.Size(440, 36);
             itemPadok.Text = "Padok";
             // 
+            // itemRasyon
+            // 
+            itemRasyon.Control = lkpRasyon;
+            itemRasyon.Location = new System.Drawing.Point(0, 144);
+            itemRasyon.Name = "itemRasyon";
+            itemRasyon.Size = new System.Drawing.Size(440, 36);
+            itemRasyon.Text = "Rasyon";
+            // 
             // boslukAlt
             // 
-            boslukAlt.Location = new System.Drawing.Point(0, 144);
+            boslukAlt.Location = new System.Drawing.Point(0, 180);
             boslukAlt.Name = "boslukAlt";
             boslukAlt.Size = new System.Drawing.Size(440, 10);
             // 
@@ -145,7 +172,7 @@ namespace VeterinerCiftlik.UI
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(460, 226);
+            ClientSize = new System.Drawing.Size(460, 262);
             Controls.Add(layoutControl);
             Name = "GrupDuzenleForm";
             Controls.SetChildIndex(layoutControl, 0);
@@ -155,11 +182,13 @@ namespace VeterinerCiftlik.UI
             ((System.ComponentModel.ISupportInitialize)lkpTur.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)cmbAmac.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)lkpPadok.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)lkpRasyon.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemAd).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemTur).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemAmac).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemPadok).EndInit();
+            ((System.ComponentModel.ISupportInitialize)itemRasyon).EndInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).EndInit();
             ResumeLayout(false);
         }
@@ -172,10 +201,12 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraEditors.LookUpEdit lkpTur;
         private DevExpress.XtraEditors.ImageComboBoxEdit cmbAmac;
         private DevExpress.XtraEditors.LookUpEdit lkpPadok;
+        private DevExpress.XtraEditors.LookUpEdit lkpRasyon;
         private DevExpress.XtraLayout.LayoutControlItem itemAd;
         private DevExpress.XtraLayout.LayoutControlItem itemTur;
         private DevExpress.XtraLayout.LayoutControlItem itemAmac;
         private DevExpress.XtraLayout.LayoutControlItem itemPadok;
+        private DevExpress.XtraLayout.LayoutControlItem itemRasyon;
         private DevExpress.XtraLayout.EmptySpaceItem boslukAlt;
     }
 }

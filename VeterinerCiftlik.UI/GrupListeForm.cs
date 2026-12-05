@@ -15,6 +15,7 @@ public class GrupListeForm : ListeFormTemel
         SutunEkle("HayvanTuru.Ad", "Tür");
         EnumSutunuEkle<GrupAmaci>("Amac", "Amaç");
         SutunEkle("Padok.Ad", "Padok");
+        SutunEkle("Rasyon.Ad", "Rasyon");
         SutunEkle("HayvanSayisi", "Hayvan Sayısı");
     }
 

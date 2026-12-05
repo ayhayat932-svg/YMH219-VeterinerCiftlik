@@ -9,7 +9,7 @@ public class GrupServisi : BaseServis<Grup>
     {
         using var isBirimi = new IsBirimi();
         return isBirimi.Repo<Grup>()
-            .Listele(null, g => g.HayvanTuru, g => g.Padok, g => g.Hayvanlar)
+            .Listele(null, g => g.HayvanTuru, g => g.Padok, g => g.Rasyon, g => g.Hayvanlar)
             .OrderBy(g => g.Ad)
             .ToList();
     }
@@ -39,6 +39,9 @@ public class GrupServisi : BaseServis<Grup>
             && isBirimi.Repo<GrupGecmisi>().VarMi(g => g.GrupId == id))
             throw new IsKuraliException("Bu grupta hayvan bulunmuş, türü değiştirilemez. Yeni bir grup açın.");
 
+        if (yeni.RasyonId is int rasyonId && isBirimi.Repo<Rasyon>().Getir(rasyonId) is null)
+            throw new IsKuraliException("Seçilen rasyon bulunamadı, silinmiş olabilir.");
+
         PadoguDenetle(isBirimi, yeni, eski);
     }
 
@@ -56,12 +59,12 @@ public class GrupServisi : BaseServis<Grup>
             isBirimi.Repo<Hayvan>().Say(h => h.GrupId == id || h.Grup!.PadokId == padokId));
     }
 
-    // RasyonId burada aktarılmaz: rasyon ataması rasyon ekranında yapılacak, düzenleme onu silmemeli.
     private protected override void Aktar(Grup yeni, Grup kayitli)
     {
         kayitli.Ad = yeni.Ad;
         kayitli.HayvanTuruId = yeni.HayvanTuruId;
         kayitli.Amac = yeni.Amac;
         kayitli.PadokId = yeni.PadokId;
+        kayitli.RasyonId = yeni.RasyonId;
     }
 }
