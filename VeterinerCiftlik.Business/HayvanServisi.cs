@@ -42,7 +42,7 @@ public class HayvanServisi : BaseServis<Hayvan>
         "bu hayvana bağlı kayıtlar (tartım, süt, sağlık, aşı, yavru...) var.\n" +
         "Hayvan satıldıysa ya da öldüyse silmek yerine durumunu değiştirin.";
 
-    private protected override void EklemedenOnce(Hayvan hayvan)
+    private protected override void EklemedenOnce(IIsBirimi isBirimi, Hayvan hayvan)
     {
         if (hayvan.GrupId is int grupId)
             hayvan.GrupGecmisleri.Add(new GrupGecmisi { GrupId = grupId, GirisTarihi = hayvan.GirisTarihi });

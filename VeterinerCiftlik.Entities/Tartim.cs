@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace VeterinerCiftlik.Entities;
 
 /// <summary>
@@ -28,4 +30,14 @@ public class Tartim : BaseEntity
         get => _kilo;
         set => _kilo = PozitifSayi(value, "Kilo");
     }
+
+    // ---- Hesaplanan değerler: veritabanında yok, TartimServisi.Listele doldurur ----
+
+    /// <summary>Bir önceki tartımdaki kilo (ilk tartımda çiftliğe giriş kilosu).</summary>
+    [NotMapped]
+    public decimal? OncekiKilo { get; set; }
+
+    /// <summary>Günlük canlı ağırlık artışı (kg/gün) = (kilo − önceki kilo) / geçen gün.</summary>
+    [NotMapped]
+    public decimal? GunlukArtis { get; set; }
 }

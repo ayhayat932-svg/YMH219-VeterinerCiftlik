@@ -31,7 +31,7 @@ public abstract class BaseServis<T> where T : BaseEntity
     {
         using var isBirimi = new IsBirimi();
         KurallariDenetle(isBirimi, kayit, null);
-        EklemedenOnce(kayit);
+        EklemedenOnce(isBirimi, kayit);
         isBirimi.Repo<T>().Ekle(kayit);
         VeritabaninaYaz(isBirimi, kayit);
     }
@@ -78,7 +78,7 @@ public abstract class BaseServis<T> where T : BaseEntity
     /// <summary>Benzersiz olması gereken değer başka kayıtta varsa gösterilecek mesaj.</summary>
     private protected virtual string AyniKayitMesaji(T kayit) => $"\"{kayit}\" adında başka bir kayıt var.";
 
-    private protected virtual void EklemedenOnce(T kayit) { }
+    private protected virtual void EklemedenOnce(IIsBirimi isBirimi, T kayit) { }
 
     private protected virtual void GuncellemedenOnce(IIsBirimi isBirimi, T yeni, T kayitli) { }
 
