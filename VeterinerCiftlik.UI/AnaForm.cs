@@ -25,7 +25,8 @@ public partial class AnaForm : RibbonForm
             [btnPadoklar] = FormAc<PadokListeForm>,
             [btnHayvanTurleri] = FormAc<HayvanTuruListeForm>,
             [btnYemler] = FormAc<YemListeForm>,
-            [btnRasyonlar] = FormAc<RasyonListeForm>
+            [btnRasyonlar] = FormAc<RasyonListeForm>,
+            [btnTartimlar] = FormAc<TartimListeForm>
         };
         tabbedMdiManager.SelectedPageChanged += (_, _) => (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
         IkonlariYukle();
