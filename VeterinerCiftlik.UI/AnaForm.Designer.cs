@@ -44,6 +44,7 @@ namespace VeterinerCiftlik.UI
             btnAsistan = new DevExpress.XtraBars.BarButtonItem();
             btnUyarilar = new DevExpress.XtraBars.BarButtonItem();
             btnRaporlar = new DevExpress.XtraBars.BarButtonItem();
+            btnBesiPerformansi = new DevExpress.XtraBars.BarButtonItem();
             lblDurum = new DevExpress.XtraBars.BarStaticItem();
             lblTarih = new DevExpress.XtraBars.BarStaticItem();
             pageKayitlar = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -51,6 +52,7 @@ namespace VeterinerCiftlik.UI
             pageBesi = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpBesiTakibi = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpYemRasyon = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            grpAnaliz = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageSaglik = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpSaglik = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageYapayZeka = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -64,9 +66,9 @@ namespace VeterinerCiftlik.UI
             // ribbon
             //
             ribbon.ExpandCollapseItem.Id = 0;
-            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih });
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi });
             ribbon.Location = new System.Drawing.Point(0, 0);
-            ribbon.MaxItemId = 17;
+            ribbon.MaxItemId = 18;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSaglik, pageYapayZeka });
             ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
@@ -172,6 +174,13 @@ namespace VeterinerCiftlik.UI
             btnRaporlar.Name = "btnRaporlar";
             btnRaporlar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             //
+            // btnBesiPerformansi
+            //
+            btnBesiPerformansi.Caption = "Besi Performansı";
+            btnBesiPerformansi.Id = 17;
+            btnBesiPerformansi.Name = "btnBesiPerformansi";
+            btnBesiPerformansi.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            //
             // lblDurum
             //
             lblDurum.Caption = "Hazır";
@@ -202,7 +211,7 @@ namespace VeterinerCiftlik.UI
             //
             // pageBesi
             //
-            pageBesi.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpBesiTakibi, grpYemRasyon });
+            pageBesi.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpBesiTakibi, grpYemRasyon, grpAnaliz });
             pageBesi.Name = "pageBesi";
             pageBesi.Text = "Besi";
             //
@@ -220,6 +229,12 @@ namespace VeterinerCiftlik.UI
             grpYemRasyon.ItemLinks.Add(btnRasyonlar);
             grpYemRasyon.Name = "grpYemRasyon";
             grpYemRasyon.Text = "Yem ve Rasyon";
+            //
+            // grpAnaliz
+            //
+            grpAnaliz.ItemLinks.Add(btnBesiPerformansi);
+            grpAnaliz.Name = "grpAnaliz";
+            grpAnaliz.Text = "Analiz";
             //
             // pageSaglik
             //
@@ -302,6 +317,8 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraBars.BarButtonItem btnSutKayitlari;
         private DevExpress.XtraBars.BarButtonItem btnYemler;
         private DevExpress.XtraBars.BarButtonItem btnRasyonlar;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpAnaliz;
+        private DevExpress.XtraBars.BarButtonItem btnBesiPerformansi;
 
         private DevExpress.XtraBars.Ribbon.RibbonPage pageSaglik;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpSaglik;

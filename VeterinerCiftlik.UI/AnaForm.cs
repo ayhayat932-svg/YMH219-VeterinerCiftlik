@@ -28,7 +28,8 @@ public partial class AnaForm : RibbonForm
             [btnRasyonlar] = FormAc<RasyonListeForm>,
             [btnTartimlar] = FormAc<TartimListeForm>,
             [btnSutKayitlari] = FormAc<SutKaydiListeForm>,
-            [btnYemlemeler] = FormAc<YemlemeListeForm>
+            [btnYemlemeler] = FormAc<YemlemeListeForm>,
+            [btnBesiPerformansi] = FormAc<BesiPerformansForm>
         };
         tabbedMdiManager.SelectedPageChanged += (_, _) => (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
         IkonlariYukle();
@@ -48,6 +49,7 @@ public partial class AnaForm : RibbonForm
         IkonAta(btnSutKayitlari, "chart/charttype_splinearea");
         IkonAta(btnYemler, "business objects/bo_product");
         IkonAta(btnRasyonlar, "business objects/bo_order_item");
+        IkonAta(btnBesiPerformansi, "business objects/bo_kpi_scorecard");
 
         IkonAta(btnSaglikKayitlari, "business objects/bo_attention");
         IkonAta(btnAsiKayitlari, "scheduling/calendar");
