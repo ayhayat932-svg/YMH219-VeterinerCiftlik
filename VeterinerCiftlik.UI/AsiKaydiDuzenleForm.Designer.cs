@@ -12,7 +12,7 @@ namespace VeterinerCiftlik.UI
         {
             layoutControl = new DevExpress.XtraLayout.LayoutControl();
             lkpHayvan = new DevExpress.XtraEditors.LookUpEdit();
-            txtAsiAdi = new DevExpress.XtraEditors.TextEdit();
+            cmbAsiAdi = new DevExpress.XtraEditors.ComboBoxEdit();
             dtTarih = new DevExpress.XtraEditors.DateEdit();
             dtSonrakiAsiTarihi = new DevExpress.XtraEditors.DateEdit();
             layoutRoot = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -24,7 +24,7 @@ namespace VeterinerCiftlik.UI
             ((System.ComponentModel.ISupportInitialize)layoutControl).BeginInit();
             layoutControl.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)lkpHayvan.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)txtAsiAdi.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)cmbAsiAdi.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties.CalendarTimeProperties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dtSonrakiAsiTarihi.Properties).BeginInit();
@@ -41,7 +41,7 @@ namespace VeterinerCiftlik.UI
             // 
             layoutControl.AllowCustomization = false;
             layoutControl.Controls.Add(lkpHayvan);
-            layoutControl.Controls.Add(txtAsiAdi);
+            layoutControl.Controls.Add(cmbAsiAdi);
             layoutControl.Controls.Add(dtTarih);
             layoutControl.Controls.Add(dtSonrakiAsiTarihi);
             layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -64,14 +64,15 @@ namespace VeterinerCiftlik.UI
             lkpHayvan.StyleController = layoutControl;
             lkpHayvan.TabIndex = 0;
             // 
-            // txtAsiAdi
+            // cmbAsiAdi
             // 
-            txtAsiAdi.Location = new System.Drawing.Point(120, 48);
-            txtAsiAdi.Name = "txtAsiAdi";
-            txtAsiAdi.Properties.MaxLength = 100;
-            txtAsiAdi.Size = new System.Drawing.Size(328, 28);
-            txtAsiAdi.StyleController = layoutControl;
-            txtAsiAdi.TabIndex = 1;
+            cmbAsiAdi.Location = new System.Drawing.Point(120, 48);
+            cmbAsiAdi.Name = "cmbAsiAdi";
+            cmbAsiAdi.Properties.MaxLength = 100;
+            cmbAsiAdi.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            cmbAsiAdi.Size = new System.Drawing.Size(328, 28);
+            cmbAsiAdi.StyleController = layoutControl;
+            cmbAsiAdi.TabIndex = 1;
             // 
             // dtTarih
             // 
@@ -115,7 +116,7 @@ namespace VeterinerCiftlik.UI
             // 
             // itemAsiAdi
             // 
-            itemAsiAdi.Control = txtAsiAdi;
+            itemAsiAdi.Control = cmbAsiAdi;
             itemAsiAdi.Location = new System.Drawing.Point(0, 36);
             itemAsiAdi.Name = "itemAsiAdi";
             itemAsiAdi.Size = new System.Drawing.Size(440, 36);
@@ -154,7 +155,7 @@ namespace VeterinerCiftlik.UI
             ((System.ComponentModel.ISupportInitialize)layoutControl).EndInit();
             layoutControl.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)lkpHayvan.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)txtAsiAdi.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)cmbAsiAdi.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties.CalendarTimeProperties).EndInit();
             ((System.ComponentModel.ISupportInitialize)dtSonrakiAsiTarihi.Properties).EndInit();
@@ -173,7 +174,7 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraLayout.LayoutControl layoutControl;
         private DevExpress.XtraLayout.LayoutControlGroup layoutRoot;
         private DevExpress.XtraEditors.LookUpEdit lkpHayvan;
-        private DevExpress.XtraEditors.TextEdit txtAsiAdi;
+        private DevExpress.XtraEditors.ComboBoxEdit cmbAsiAdi;
         private DevExpress.XtraEditors.DateEdit dtTarih;
         private DevExpress.XtraEditors.DateEdit dtSonrakiAsiTarihi;
         private DevExpress.XtraLayout.LayoutControlItem itemHayvan;
