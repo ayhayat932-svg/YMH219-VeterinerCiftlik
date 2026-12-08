@@ -32,6 +32,9 @@ public partial class ListeFormTemel : XtraForm
 
     protected virtual void KaydiSil(int id) => throw new NotImplementedException();
 
+    /// <summary>Alt sınıfların gridi özelleştirebilmesi için (ör. satır renklendirme).</summary>
+    protected DevExpress.XtraGrid.Views.Grid.GridView Grid => gridView;
+
     // ---- Sütun yardımcıları ----
 
     /// <param name="alan">Property adı. Noktayla bağlı kayda geçilebilir: "HayvanTuru.Ad".</param>
