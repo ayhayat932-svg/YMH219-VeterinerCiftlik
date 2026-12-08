@@ -44,6 +44,17 @@ public class AsiKaydi : BaseEntity
         }
     }
 
+    /// <summary>
+    /// Sonraki dozun durumu ("Gecikti (3 gün)", "Yaklaşıyor (5 gün)", "Yapıldı"...).
+    /// Tek kayda bakılarak bilinemez (sonraki doz yapılmış olabilir); AsiKaydiServisi.Listele doldurur.
+    /// </summary>
     [NotMapped]
-    public bool GeciktiMi => SonrakiAsiTarihi is not null && SonrakiAsiTarihi < DateTime.Today;
+    public string? SonrakiDozDurumu { get; set; }
+
+    /// <summary>
+    /// Bekleyen sonraki doza kalan gün (geçmişse negatif). Doz yapıldıysa ya da tek dozluksa null.
+    /// AsiKaydiServisi.Listele doldurur.
+    /// </summary>
+    [NotMapped]
+    public int? KalanGun { get; set; }
 }
