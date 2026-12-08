@@ -37,7 +37,8 @@ public partial class BesiPerformansForm : XtraForm
         SutunEkle("GunlukArtis", "Günlük Artış", "{0:n3} kg/gün").Summary.Add(SummaryItemType.Average, "GunlukArtis", "Ort: {0:n3}");
         SutunEkle("TuketilenYemKg", "Yediği Yem", "{0:n1} kg").Summary.Add(SummaryItemType.Sum, "TuketilenYemKg", "{0:n1} kg");
         SutunEkle("YemMaliyeti", "Yem Maliyeti", "{0:n2} TL").Summary.Add(SummaryItemType.Sum, "YemMaliyeti", "{0:n2} TL");
-        _colYdo = SutunEkle("YemDonusumOrani", "Yem Dönüşüm Oranı", "{0:n2}");
+        _colYdo = SutunEkle("YemDonusumOrani", "YDO", "{0:n2}");
+        _colYdo.ToolTip = "Yem dönüşüm oranı: 1 kg canlı ağırlık artışı için harcanan yem (kg). Düşük olması iyidir.";
         _colYdo.Summary.Add(SummaryItemType.Custom, "YemDonusumOrani", "Sürü: {0:n2}");
         SutunEkle("KiloBasinaMaliyet", "1 kg Artış Maliyeti", "{0:n2} TL");
         gridView.CustomSummaryCalculate += GridView_CustomSummaryCalculate;
@@ -88,6 +89,7 @@ public partial class BesiPerformansForm : XtraForm
         {
             _satirlar = _servis.Hesapla(baslangic, bitis, lkpGrup.EditValue as int?);
             gridControl.DataSource = _satirlar;
+            gridView.BestFitColumns(); // Sütunları içeriğe ve alt toplamlara göre genişletir.
             btnExcel.Enabled = _satirlar.Count > 0;
         }
         catch (Exception ex)

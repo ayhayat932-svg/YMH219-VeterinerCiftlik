@@ -160,6 +160,7 @@ namespace VeterinerCiftlik.UI
             gridView.Name = "gridView";
             gridView.OptionsBehavior.AutoExpandAllGroups = true;
             gridView.OptionsBehavior.Editable = false;
+            gridView.OptionsView.ColumnAutoWidth = false;
             gridView.OptionsView.ShowFooter = true;
             //
             // BesiPerformansForm
