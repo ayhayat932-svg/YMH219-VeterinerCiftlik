@@ -37,6 +37,7 @@ namespace VeterinerCiftlik.UI
             lkpGrup = new DevExpress.XtraEditors.LookUpEdit();
             btnHesapla = new DevExpress.XtraEditors.SimpleButton();
             btnExcel = new DevExpress.XtraEditors.SimpleButton();
+            btnRapor = new DevExpress.XtraEditors.SimpleButton();
             gridControl = new DevExpress.XtraGrid.GridControl();
             gridView = new DevExpress.XtraGrid.Views.Grid.GridView();
             ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
@@ -61,6 +62,7 @@ namespace VeterinerCiftlik.UI
             pnlUst.Controls.Add(lkpGrup);
             pnlUst.Controls.Add(btnHesapla);
             pnlUst.Controls.Add(btnExcel);
+            pnlUst.Controls.Add(btnRapor);
             pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             pnlUst.Location = new System.Drawing.Point(0, 0);
             pnlUst.Name = "pnlUst";
@@ -143,6 +145,16 @@ namespace VeterinerCiftlik.UI
             btnExcel.Text = "Excel'e Aktar";
             btnExcel.Click += BtnExcel_Click;
             //
+            // btnRapor
+            //
+            btnRapor.Enabled = false;
+            btnRapor.Location = new System.Drawing.Point(858, 10);
+            btnRapor.Name = "btnRapor";
+            btnRapor.Size = new System.Drawing.Size(110, 32);
+            btnRapor.TabIndex = 8;
+            btnRapor.Text = "Rapor";
+            btnRapor.Click += BtnRapor_Click;
+            //
             // gridControl
             //
             gridControl.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -196,6 +208,7 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraEditors.LookUpEdit lkpGrup;
         private DevExpress.XtraEditors.SimpleButton btnHesapla;
         private DevExpress.XtraEditors.SimpleButton btnExcel;
+        private DevExpress.XtraEditors.SimpleButton btnRapor;
         private DevExpress.XtraGrid.GridControl gridControl;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView;
     }

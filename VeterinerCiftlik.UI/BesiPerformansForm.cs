@@ -6,7 +6,9 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
+using DevExpress.XtraReports.UI;
 using VeterinerCiftlik.Business;
+using VeterinerCiftlik.Entities;
 
 namespace VeterinerCiftlik.UI;
 
@@ -20,10 +22,15 @@ public partial class BesiPerformansForm : XtraForm
     private List<BesiPerformansSatiri> _satirlar = new();
     private readonly GridColumn _colYdo;
 
+    // Son hesaplamanın seçimleri: rapor başlığı tablodaki verilerle aynı dönemi göstersin.
+    private DateTime _hesaplananBaslangic, _hesaplananBitis;
+    private string? _hesaplananGrup;
+
     public BesiPerformansForm()
     {
         InitializeComponent();
         btnExcel.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/xaf/action_export_toxls.svg");
+        btnRapor.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/spreadsheet/printpreview.svg");
 
         SutunEkle("KupeNo", "Küpe No").Summary.Add(SummaryItemType.Count, "KupeNo", "{0} hayvan");
         SutunEkle("Tur", "Tür");
@@ -88,9 +95,12 @@ public partial class BesiPerformansForm : XtraForm
         try
         {
             _satirlar = _servis.Hesapla(baslangic, bitis, lkpGrup.EditValue as int?);
+            (_hesaplananBaslangic, _hesaplananBitis) = (baslangic, bitis);
+            _hesaplananGrup = (lkpGrup.GetSelectedDataRow() as Grup)?.Ad;
+
             gridControl.DataSource = _satirlar;
             gridView.BestFitColumns(); // Sütunları içeriğe ve alt toplamlara göre genişletir.
-            btnExcel.Enabled = _satirlar.Count > 0;
+            btnExcel.Enabled = btnRapor.Enabled = _satirlar.Count > 0;
         }
         catch (Exception ex)
         {
@@ -98,18 +108,11 @@ public partial class BesiPerformansForm : XtraForm
         }
     }
 
-    /// <summary>
-    /// Sürünün yem dönüşüm oranı, satırların ortalaması değil: toplam yem / toplam artış.
-    /// (Az yiyip az alan bir hayvan ile çok yiyip çok alan bir hayvan eşit ağırlıkta sayılmasın.)
-    /// </summary>
+    /// <summary>YDO sütununun alt toplamı: sürü YDO'su (hesap servistedir, rapor da aynısını kullanır).</summary>
     private void GridView_CustomSummaryCalculate(object sender, CustomSummaryEventArgs e)
     {
-        if (e.Item is not GridSummaryItem kalem || kalem.FieldName != "YemDonusumOrani" || e.SummaryProcess != CustomSummaryProcess.Finalize)
-            return;
-
-        var hesaplananlar = _satirlar.Where(s => s.YemDonusumOrani is not null).ToList();
-        decimal toplamArtis = hesaplananlar.Sum(s => s.Artis);
-        e.TotalValue = toplamArtis > 0 ? hesaplananlar.Sum(s => s.TuketilenYemKg) / toplamArtis : null;
+        if (e.Item is GridSummaryItem { FieldName: "YemDonusumOrani" } && e.SummaryProcess == CustomSummaryProcess.Finalize)
+            e.TotalValue = BesiPerformansServisi.SuruYemDonusumOrani(_satirlar);
     }
 
     private void BtnHesapla_Click(object sender, EventArgs e) => Hesapla();
@@ -129,6 +132,21 @@ public partial class BesiPerformansForm : XtraForm
             gridControl.ExportToXlsx(pencere.FileName);
             if (Mesajlar.Onayla(this, $"Rapor kaydedildi:\n{pencere.FileName}\n\nDosya açılsın mı?"))
                 Process.Start(new ProcessStartInfo(pencere.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+
+    /// <summary>XtraReports önizleme penceresi: yazdırma, PDF / Excel'e aktarma, sayfa ayarı oradan yapılır.</summary>
+    private void BtnRapor_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            var rapor = new BesiPerformansRaporu(_satirlar, _hesaplananBaslangic, _hesaplananBitis, _hesaplananGrup);
+            using var onizleme = new ReportPrintTool(rapor);
+            onizleme.ShowRibbonPreviewDialog();
         }
         catch (Exception ex)
         {

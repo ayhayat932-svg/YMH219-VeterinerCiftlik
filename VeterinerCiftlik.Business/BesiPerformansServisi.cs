@@ -79,6 +79,18 @@ public class BesiPerformansServisi
         return satirlar.OrderBy(s => s.KupeNo).ToList();
     }
 
+    /// <summary>
+    /// Sürünün yem dönüşüm oranı: satırların ortalaması değil, toplam yem / toplam artış.
+    /// (Az yiyip az alan bir hayvan ile çok yiyip çok alan bir hayvan eşit ağırlıkta sayılmasın.)
+    /// Sadece YDO'su hesaplanabilen hayvanlar katılır.
+    /// </summary>
+    public static decimal? SuruYemDonusumOrani(IEnumerable<BesiPerformansSatiri> satirlar)
+    {
+        var hesaplananlar = satirlar.Where(s => s.YemDonusumOrani is not null).ToList();
+        decimal toplamArtis = hesaplananlar.Sum(s => s.Artis);
+        return toplamArtis > 0 ? hesaplananlar.Sum(s => s.TuketilenYemKg) / toplamArtis : null;
+    }
+
     /// <summary>Hayvan o gün bu grupta mıydı? (Giriş günü sayılır, çıkış günü sayılmaz.)</summary>
     private static bool GruptaMi(GrupGecmisi g, DateTime gun) =>
         g.GirisTarihi.Date <= gun && (g.CikisTarihi is null || g.CikisTarihi.Value.Date > gun);
