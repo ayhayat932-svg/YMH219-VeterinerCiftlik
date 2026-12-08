@@ -52,9 +52,8 @@ Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinFor
 - [x] Padok, grup ve hayvan türü ekranları
 - [x] Yem ve rasyon ekranları, gruba rasyon atama
 - [x] Besi takibi: tartım (günlük canlı ağırlık artışı), yemleme (stoktan düşme), süt kayıtları
-- [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma
+- [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [ ] Sağlık ve aşı takibi
 - [ ] Uyarı sistemi
 - [ ] Yapay zeka asistanı ve periyodik rapor
-- [ ] Raporlama
 - [ ] (Bonus) Kamera modülü

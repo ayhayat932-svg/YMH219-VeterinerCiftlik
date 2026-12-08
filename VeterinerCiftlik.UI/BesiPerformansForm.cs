@@ -145,6 +145,7 @@ public partial class BesiPerformansForm : XtraForm
         try
         {
             var rapor = new BesiPerformansRaporu(_satirlar, _hesaplananBaslangic, _hesaplananBitis, _hesaplananGrup);
+            rapor.CreateDocument(); // Sayfaları önizleme açılmadan hazırla; pencere boş açılmasın.
             using var onizleme = new ReportPrintTool(rapor);
             onizleme.ShowRibbonPreviewDialog();
         }
