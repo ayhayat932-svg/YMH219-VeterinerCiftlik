@@ -47,17 +47,25 @@ Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinFor
 Yapay zeka özellikleri (Veteriner Asistanı) bir API anahtarı ister. Anahtar yoksa program
 normal çalışır, sadece bu özellikler kapalı kalır.
 
-1. Claude için [Anthropic Console](https://platform.claude.com) üzerinden API anahtarı oluşturun
-   (Claude Pro aboneliği API erişimi içermez; API ayrı ücretlendirilir).
-2. Anahtarı **repoya girmeyen** `VeterinerCiftlik.UI\appsettings.json` dosyasına yazın:
+İki sağlayıcı desteklenir (ikisi de `IYapayZekaServisi` arayüzünü uygular):
+
+| Sağlayıcı | Anahtar | Varsayılan model | Not |
+|---|---|---|---|
+| **Gemini** | [Google AI Studio](https://aistudio.google.com) → API Keys | `gemini-4-hydrogen` | Ücretsiz katman var; ücretsiz katmanda gönderilen içerik Google ürünlerini geliştirmek için kullanılabilir. |
+| **Claude** | [Anthropic Console](https://platform.claude.com) | `claude-opus-5-5` | Ücretli (Claude Pro aboneliği API erişimi içermez). |
+
+1. Seçtiğiniz sağlayıcıdan bir API anahtarı alın.
+2. Anahtarı **repoya girmeyen** `VeterinerCiftlik.UI\appsettings.json` dosyasına yazın
+   (`ConnectionStrings` bölümünden sonra virgül koymayı unutmayın):
    ```json
    "YapayZeka": {
-     "Saglayici": "Claude",
+     "Saglayici": "Gemini",
      "ApiAnahtari": "BURAYA-ANAHTAR",
-     "Model": "claude-opus-5-5"
+     "Model": ""
    }
    ```
-3. Programı yeniden başlatın.
+   `Saglayici` için `"Gemini"` ya da `"Claude"` yazılır; `Model` boş bırakılırsa varsayılan model kullanılır.
+3. Programı yeniden başlatın. Veteriner Asistanı ekranının üstünde kullanılan sağlayıcı yazar.
 
 > API anahtarını asla `appsettings.ornek.json` dosyasına ya da koda yazmayın; repo herkese açıktır.
 > `appsettings.json` dosyası `.gitignore` ile repodan hariç tutulur.
@@ -78,7 +86,7 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [x] Sağlık ve aşı takibi: sağlık kayıtları, aşı kayıtları ve sonraki doz durumu (geciken / yaklaşan)
 - [x] Uyarı sistemi: kural tabanlı uyarılar (kilo kaybı, düşük verim, aşı gecikmesi, eksik yemleme, süt düşüşü)
-- [x] Yapay zeka altyapısı (`IYapayZekaServisi`, Claude) ve Veteriner Asistanı sohbet ekranı
+- [x] Yapay zeka altyapısı (`IYapayZekaServisi`: Gemini ve Claude) ve Veteriner Asistanı sohbet ekranı
 - [ ] Uyarılara yapay zeka yorumu
 - [ ] Haftalık yapay zeka raporu
 - [ ] (Bonus) Kamera modülü

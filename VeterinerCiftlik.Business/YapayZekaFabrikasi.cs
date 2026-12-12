@@ -11,7 +11,7 @@ public static class YapayZekaFabrikasi
 {
     /// <summary>
     /// appsettings.json:
-    /// "YapayZeka": { "Saglayici": "Claude", "ApiAnahtari": "...", "Model": "claude-opus-5-5" }
+    /// "YapayZeka": { "Saglayici": "Gemini" ya da "Claude", "ApiAnahtari": "...", "Model": "" (boşsa varsayılan) }
     /// </summary>
     public static IYapayZekaServisi Olustur()
     {
@@ -32,7 +32,7 @@ public static class YapayZekaFabrikasi
         return (ayar["Saglayici"] ?? "Claude").Trim().ToLowerInvariant() switch
         {
             "claude" => new ClaudeYapayZekaServisi(anahtar.Trim(), ayar["Model"]),
-            // Gemini eklenecekse: "gemini" => new GeminiYapayZekaServisi(anahtar, ayar["Model"]),
+            "gemini" => new GeminiYapayZekaServisi(anahtar.Trim(), ayar["Model"]),
             _ => new YapayZekaKapali()
         };
     }
