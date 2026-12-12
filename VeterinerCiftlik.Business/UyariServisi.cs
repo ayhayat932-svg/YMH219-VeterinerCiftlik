@@ -21,8 +21,11 @@ public class UyariServisi
     };
 
     /// <summary>
-    /// Bütün kuralları çalıştırır ve yeni uyarıları kaydeder. Aynı konuda okunmamış bir uyarı varsa
-    /// yenisi eklenmez (her açılışta aynı uyarı tekrar tekrar oluşmasın). Eklenen uyarı sayısını döndürür.
+    /// Bütün kuralları çalıştırır ve yeni uyarıları kaydeder. Eklenen uyarı sayısını döndürür.
+    /// Her açılışta aynı uyarı tekrar tekrar oluşmasın diye iki durumda yenisi eklenmez:
+    /// - aynı konuda okunmamış bir uyarı zaten varsa,
+    /// - birebir aynı uyarı daha önce üretilip okunduysa (durum değişmemiş demektir).
+    /// Durum değişirse (ör. kilo daha da düştü) mesaj da değişir ve yeni uyarı oluşur.
     /// </summary>
     public int KurallariCalistir()
     {
@@ -31,11 +34,16 @@ public class UyariServisi
 
         using var isBirimi = new IsBirimi();
         var repo = isBirimi.Repo<Uyari>();
-        var acikKonular = repo.Listele(u => !u.OkunduMu).Select(Konu).ToHashSet();
+        List<Uyari> mevcutlar = repo.Listele();
+        var acikKonular = mevcutlar.Where(u => !u.OkunduMu).Select(Konu).ToHashSet();
+        var gorulenler = mevcutlar.Select(Tamami).ToHashSet();
 
         int eklenen = 0;
-        foreach (Uyari uyari in bulunanlar.Where(u => acikKonular.Add(Konu(u))))
+        foreach (Uyari uyari in bulunanlar)
         {
+            if (gorulenler.Contains(Tamami(uyari)) || !acikKonular.Add(Konu(uyari)))
+                continue;
+
             repo.Ekle(uyari);
             eklenen++;
         }
@@ -97,6 +105,9 @@ public class UyariServisi
     /// </summary>
     private static string Konu(Uyari u) =>
         u.HayvanId is int hayvanId ? $"{u.Tur}|H{hayvanId}" : $"{u.Tur}|{u.Mesaj}";
+
+    /// <summary>Birebir aynı uyarı: tür + hayvan + mesaj.</summary>
+    private static string Tamami(Uyari u) => $"{u.Tur}|H{u.HayvanId}|{u.Mesaj}";
 
     /// <summary>Kuralların ihtiyaç duyduğu bütün kayıtlar bir kez okunur.</summary>
     private static UyariVerisi VerileriOku()
