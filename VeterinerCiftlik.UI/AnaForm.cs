@@ -37,7 +37,8 @@ public partial class AnaForm : RibbonForm
             [btnBesiPerformansi] = FormAc<BesiPerformansForm>,
             [btnSaglikKayitlari] = FormAc<SaglikKaydiListeForm>,
             [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>,
-            [btnUyarilar] = UyarilariAc
+            [btnUyarilar] = UyarilariAc,
+            [btnAsistan] = FormAc<AsistanForm>
         };
         tabbedMdiManager.SelectedPageChanged += (_, _) =>
         {
