@@ -42,6 +42,29 @@ Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinFor
    ```
 4. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
 
+### Yapay zeka kurulumu (isteğe bağlı)
+
+Yapay zeka özellikleri (Veteriner Asistanı) bir API anahtarı ister. Anahtar yoksa program
+normal çalışır, sadece bu özellikler kapalı kalır.
+
+1. Claude için [Anthropic Console](https://platform.claude.com) üzerinden API anahtarı oluşturun
+   (Claude Pro aboneliği API erişimi içermez; API ayrı ücretlendirilir).
+2. Anahtarı **repoya girmeyen** `VeterinerCiftlik.UI\appsettings.json` dosyasına yazın:
+   ```json
+   "YapayZeka": {
+     "Saglayici": "Claude",
+     "ApiAnahtari": "BURAYA-ANAHTAR",
+     "Model": "claude-opus-5-5"
+   }
+   ```
+3. Programı yeniden başlatın.
+
+> API anahtarını asla `appsettings.ornek.json` dosyasına ya da koda yazmayın; repo herkese açıktır.
+> `appsettings.json` dosyası `.gitignore` ile repodan hariç tutulur.
+
+Yapay zekaya her soruda çiftliğin güncel özeti (sürü, gruplar, besi performansı, süt, sağlık,
+aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntılı geçmişi de eklenir.
+
 ## Geliştirme Durumu
 
 - [x] Katmanlı solution yapısı
@@ -55,5 +78,7 @@ Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinFor
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [x] Sağlık ve aşı takibi: sağlık kayıtları, aşı kayıtları ve sonraki doz durumu (geciken / yaklaşan)
 - [x] Uyarı sistemi: kural tabanlı uyarılar (kilo kaybı, düşük verim, aşı gecikmesi, eksik yemleme, süt düşüşü)
-- [ ] Yapay zeka asistanı ve periyodik rapor
+- [x] Yapay zeka altyapısı (`IYapayZekaServisi`, Claude) ve Veteriner Asistanı sohbet ekranı
+- [ ] Uyarılara yapay zeka yorumu
+- [ ] Haftalık yapay zeka raporu
 - [ ] (Bonus) Kamera modülü
