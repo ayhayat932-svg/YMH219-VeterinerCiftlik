@@ -1,0 +1,182 @@
+using DevExpress.LookAndFeel;
+using DevExpress.Utils;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Repository;
+using DevExpress.XtraGrid.Columns;
+using DevExpress.XtraGrid.Views.Base;
+using DevExpress.XtraGrid.Views.Grid;
+using VeterinerCiftlik.Business;
+using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
+
+namespace VeterinerCiftlik.UI;
+
+/// <summary>
+/// Kuralların ürettiği uyarılar. Kayıt ekranı değildir: uyarı elle girilmez, kurallar üretir;
+/// kullanıcı okundu işaretler ya da siler.
+/// </summary>
+public partial class UyariListeForm : XtraForm
+{
+    private readonly UyariServisi _servis = new();
+
+    /// <summary>Okunmamış uyarı sayısı değişince ana form Ribbon'daki sayıyı günceller.</summary>
+    public event EventHandler? UyarilarDegisti;
+
+    public UyariListeForm()
+    {
+        InitializeComponent();
+
+        TarihSutunuEkle("Tarih", "Tarih");
+        EnumSutunuEkle<OnemDerecesi>("OnemDerecesi", "Önem");
+        EnumSutunuEkle<UyariTuru>("Tur", "Tür");
+        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Padok.Ad", "Padok");
+        SutunEkle("Mesaj", "Uyarı");
+        SutunEkle("AIYorumu", "Yapay Zeka Yorumu");
+        SutunEkle("OkunduMu", "Okundu");
+
+        // Uzun metinler satır içinde alt satıra kayarak tamamı görünsün.
+        var cokSatirli = new RepositoryItemMemoEdit { WordWrap = true };
+        gridControl.RepositoryItems.Add(cokSatirli);
+        gridView.Columns["Mesaj"].ColumnEdit = cokSatirli;
+        gridView.Columns["AIYorumu"].ColumnEdit = cokSatirli;
+
+        gridView.RowCellStyle += GridView_RowCellStyle;
+        gridView.FocusedRowObjectChanged += (_, _) => ButonlariGuncelle();
+        gridView.SelectionChanged += (_, _) => ButonlariGuncelle();
+
+        // Kuralların ne zaman uyardığı, "Kurallar" butonunun ipucunda.
+        btnKurallar.SuperTip = KurallarIpucu();
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (!DesignMode)
+            ListeyiYenile();
+    }
+
+    /// <summary>Ana form bu sekmeye dönüldüğünde çağırır (açılıştaki kontrol sonrası güncel olsun).</summary>
+    public void ListeyiYenile()
+    {
+        try
+        {
+            gridControl.DataSource = _servis.Listele(chkOkunanlar.Checked);
+            gridView.BestFitColumns();
+            gridView.Columns["Mesaj"].Width = 520;    // BestFit uzun metni tek satıra sığdırmaya çalışır;
+            gridView.Columns["AIYorumu"].Width = 260; // sabit genişlikte alt satıra kaysın.
+            ButonlariGuncelle();
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+
+    // ---- Sütunlar ----
+
+    private GridColumn SutunEkle(string alan, string baslik) => gridView.Columns.AddVisible(alan, baslik);
+
+    private void TarihSutunuEkle(string alan, string baslik)
+    {
+        GridColumn sutun = SutunEkle(alan, baslik);
+        sutun.DisplayFormat.FormatType = FormatType.DateTime;
+        sutun.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
+    }
+
+    private void EnumSutunuEkle<TEnum>(string alan, string baslik) where TEnum : struct, Enum
+    {
+        var editor = new RepositoryItemImageComboBox();
+        editor.Items.AddEnum(typeof(TEnum));
+        gridControl.RepositoryItems.Add(editor);
+        SutunEkle(alan, baslik).ColumnEdit = editor;
+    }
+
+    // ---- Görünüm ----
+
+    /// <summary>Okunmamış uyarılar kalın; önem sütunu yüksek/kritikte kırmızı, ortada turuncu.</summary>
+    private void GridView_RowCellStyle(object sender, RowCellStyleEventArgs e)
+    {
+        if (gridView.GetRow(e.RowHandle) is not Uyari uyari)
+            return;
+
+        if (!uyari.OkunduMu)
+            e.Appearance.FontStyleDelta = FontStyle.Bold;
+
+        if (e.Column.FieldName == "OnemDerecesi")
+        {
+            if (uyari.OnemDerecesi >= OnemDerecesi.Yuksek)
+                e.Appearance.ForeColor = DXSkinColors.ForeColors.Critical;
+            else if (uyari.OnemDerecesi == OnemDerecesi.Orta)
+                e.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
+        }
+    }
+
+    private SuperToolTip KurallarIpucu()
+    {
+        var ipucu = new SuperToolTip();
+        ipucu.Items.AddTitle("Uyarı kuralları");
+        foreach (UyariKurali kural in UyariServisi.Kurallar)
+            ipucu.Items.Add($"• {kural.Aciklama}");
+        return ipucu;
+    }
+
+    // ---- İşlemler ----
+
+    private List<int> SeciliIdler() =>
+        gridView.GetSelectedRows().Select(gridView.GetRow).OfType<Uyari>().Select(u => u.Id).ToList();
+
+    private void ButonlariGuncelle()
+    {
+        bool secili = gridView.SelectedRowsCount > 0;
+        btnOkundu.Enabled = secili;
+        btnSil.Enabled = secili;
+    }
+
+    private void Degisti()
+    {
+        ListeyiYenile();
+        UyarilarDegisti?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void BtnKurallar_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            int yeni = _servis.KurallariCalistir();
+            Degisti();
+            XtraMessageBox.Show(this, yeni == 0 ? "Yeni uyarı yok." : $"{yeni} yeni uyarı eklendi.",
+                "Kurallar çalıştırıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+
+    private void BtnOkundu_Click(object sender, EventArgs e) => Islem(() => _servis.OkunduIsaretle(SeciliIdler()));
+
+    private void BtnTumunuOkundu_Click(object sender, EventArgs e) => Islem(_servis.TumunuOkunduIsaretle);
+
+    private void BtnSil_Click(object sender, EventArgs e)
+    {
+        List<int> idler = SeciliIdler();
+        if (Mesajlar.Onayla(this, $"Seçili {idler.Count} uyarı silinsin mi?"))
+            Islem(() => _servis.Sil(idler));
+    }
+
+    private void ChkOkunanlar_CheckedChanged(object sender, EventArgs e) => ListeyiYenile();
+
+    private void Islem(Action islem)
+    {
+        try
+        {
+            islem();
+            Degisti();
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+}

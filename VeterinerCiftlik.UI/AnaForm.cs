@@ -1,7 +1,9 @@
 using DevExpress.Images;
 using DevExpress.XtraBars;
+using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
+using VeterinerCiftlik.Business;
 
 namespace VeterinerCiftlik.UI;
 
@@ -14,6 +16,9 @@ public partial class AnaForm : RibbonForm
 {
     /// <summary>Hangi buton hangi ekranı açar. Yeni ekran eklemek için buraya bir satır yazmak yeterlidir.</summary>
     private readonly Dictionary<BarItem, Action> _ekranlar;
+
+    /// <summary>Sağ altta beliren bildirim kutusu (DevExpress AlertControl).</summary>
+    private readonly AlertControl _bildirim;
 
     public AnaForm()
     {
@@ -31,11 +36,59 @@ public partial class AnaForm : RibbonForm
             [btnYemlemeler] = FormAc<YemlemeListeForm>,
             [btnBesiPerformansi] = FormAc<BesiPerformansForm>,
             [btnSaglikKayitlari] = FormAc<SaglikKaydiListeForm>,
-            [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>
+            [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>,
+            [btnUyarilar] = UyarilariAc
         };
-        tabbedMdiManager.SelectedPageChanged += (_, _) => (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
+        tabbedMdiManager.SelectedPageChanged += (_, _) =>
+        {
+            (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
+            (ActiveMdiChild as UyariListeForm)?.ListeyiYenile();
+        };
         IkonlariYukle();
         lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
+
+        _bildirim = new AlertControl(components) { AutoFormDelay = 8000 };
+        _bildirim.AlertClick += (_, _) => UyarilariAc();
+    }
+
+    /// <summary>Pencere ekrana geldikten sonra uyarı kuralları çalışır (açılış beklemesin diye OnShown'da).</summary>
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        try
+        {
+            int yeni = new UyariServisi().KurallariCalistir();
+            UyariSayisiniGuncelle();
+            if (yeni > 0)
+                _bildirim.Show(this, "Yeni uyarılar", $"{yeni} yeni uyarı var. Görmek için tıklayın.");
+        }
+        catch (Exception ex)
+        {
+            // Veritabanına ulaşılamasa da program açılsın; ekranlar kendi hatasını gösterir.
+            lblDurum.Caption = "Uyarılar kontrol edilemedi: " + ex.Message;
+        }
+    }
+
+    /// <summary>Ribbon'daki Uyarılar butonunda okunmamış uyarı sayısını gösterir.</summary>
+    private void UyariSayisiniGuncelle()
+    {
+        try
+        {
+            int okunmamis = new UyariServisi().OkunmamisSayisi();
+            btnUyarilar.Caption = okunmamis > 0 ? $"Uyarılar ({okunmamis})" : "Uyarılar";
+        }
+        catch
+        {
+            btnUyarilar.Caption = "Uyarılar";
+        }
+    }
+
+    private void UyarilariAc()
+    {
+        bool ilkKez = !MdiChildren.OfType<UyariListeForm>().Any();
+        FormAc<UyariListeForm>();
+        if (ilkKez)
+            MdiChildren.OfType<UyariListeForm>().Single().UyarilarDegisti += (_, _) => UyariSayisiniGuncelle();
     }
 
     /// <summary>Butonlara DevExpress'in hazır SVG ikon kütüphanesinden (DevExpress.Images) ikon atar.</summary>
@@ -88,8 +141,8 @@ public partial class AnaForm : RibbonForm
     }
 
     /// <summary>
-    /// Ribbon'daki herhangi bir butona tıklanınca çalışır.
-    /// Ekranlar hazırlandıkça her buton kendi formunu açacak; şimdilik bilgi mesajı gösterilir.
+    /// Ribbon'daki herhangi bir butona tıklanınca çalışır: butonun ekranı _ekranlar sözlüğünden bulunur.
+    /// Henüz yapılmamış ekranlar için bilgi mesajı gösterilir.
     /// </summary>
     private void Ribbon_ItemClick(object sender, ItemClickEventArgs e)
     {
