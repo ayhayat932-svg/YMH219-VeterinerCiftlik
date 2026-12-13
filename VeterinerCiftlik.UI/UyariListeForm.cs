@@ -32,14 +32,20 @@ public partial class UyariListeForm : XtraForm
         SutunEkle("Hayvan.KupeNo", "Küpe No");
         SutunEkle("Padok.Ad", "Padok");
         SutunEkle("Mesaj", "Uyarı");
-        SutunEkle("AIYorumu", "Yapay Zeka Yorumu");
-        SutunEkle("OkunduMu", "Okundu");
+        // "Okundu" sütunu yok: okunmamış uyarılar kalın yazılır (GridView_RowCellStyle).
 
-        // Uzun metinler satır içinde alt satıra kayarak tamamı görünsün.
+        // Uzun uyarı metni satır içinde alt satıra kayarak tamamı görünsün.
         var cokSatirli = new RepositoryItemMemoEdit { WordWrap = true };
         gridControl.RepositoryItems.Add(cokSatirli);
         gridView.Columns["Mesaj"].ColumnEdit = cokSatirli;
-        gridView.Columns["AIYorumu"].ColumnEdit = cokSatirli;
+
+        // Yapay zeka yorumu bir sütunda değil, her uyarının altında tablonun tam genişliğinde
+        // "önizleme satırı" (preview) olarak gösterilir: uzun paragraflar dar sütuna sıkışmaz.
+        gridView.OptionsView.ShowPreview = true;
+        gridView.OptionsView.AutoCalcPreviewLineCount = true;
+        gridView.PreviewFieldName = "AIYorumu";
+        gridView.PreviewIndent = 24;
+        gridView.CalcPreviewText += GridView_CalcPreviewText;
 
         gridView.RowCellStyle += GridView_RowCellStyle;
         gridView.FocusedRowObjectChanged += (_, _) => ButonlariGuncelle();
@@ -69,8 +75,7 @@ public partial class UyariListeForm : XtraForm
         {
             gridControl.DataSource = _servis.Listele(chkOkunanlar.Checked);
             gridView.BestFitColumns();
-            gridView.Columns["Mesaj"].Width = 520;    // BestFit uzun metni tek satıra sığdırmaya çalışır;
-            gridView.Columns["AIYorumu"].Width = 260; // sabit genişlikte alt satıra kaysın.
+            gridView.Columns["Mesaj"].Width = 560; // BestFit uzun metni tek satıra sığdırmaya çalışır; sabit genişlikte alt satıra kaysın.
             ButonlariGuncelle();
         }
         catch (Exception ex)
@@ -116,6 +121,13 @@ public partial class UyariListeForm : XtraForm
             else if (uyari.OnemDerecesi == OnemDerecesi.Orta)
                 e.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
         }
+    }
+
+    private void GridView_CalcPreviewText(object sender, CalcPreviewTextEventArgs e)
+    {
+        e.PreviewText = gridView.GetRow(e.RowHandle) is Uyari { AIYorumu: string yorum }
+            ? "Yapay zeka yorumu: " + yorum
+            : "";
     }
 
     private SuperToolTip KurallarIpucu()

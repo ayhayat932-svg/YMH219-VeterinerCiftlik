@@ -87,6 +87,6 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Sağlık ve aşı takibi: sağlık kayıtları, aşı kayıtları ve sonraki doz durumu (geciken / yaklaşan)
 - [x] Uyarı sistemi: kural tabanlı uyarılar (kilo kaybı, düşük verim, aşı gecikmesi, eksik yemleme, süt düşüşü)
 - [x] Yapay zeka altyapısı (`IYapayZekaServisi`: Gemini ve Claude) ve Veteriner Asistanı sohbet ekranı
-- [ ] Uyarılara yapay zeka yorumu
-- [ ] Haftalık yapay zeka raporu
+- [x] Uyarılara yapay zeka yorumu (açılışta otomatik, her uyarının altında)
+- [x] Haftalık yapay zeka raporu (açılışta 7 günde bir) ve hayvan raporu
 - [ ] (Bonus) Kamera modülü
