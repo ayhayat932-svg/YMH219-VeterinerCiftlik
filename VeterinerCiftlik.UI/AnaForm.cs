@@ -38,18 +38,20 @@ public partial class AnaForm : RibbonForm
             [btnSaglikKayitlari] = FormAc<SaglikKaydiListeForm>,
             [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>,
             [btnUyarilar] = UyarilariAc,
-            [btnAsistan] = FormAc<AsistanForm>
+            [btnAsistan] = FormAc<AsistanForm>,
+            [btnRaporlar] = FormAc<AIRaporlariForm>
         };
         tabbedMdiManager.SelectedPageChanged += (_, _) =>
         {
             (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
             (ActiveMdiChild as UyariListeForm)?.ListeyiYenile();
+            (ActiveMdiChild as AIRaporlariForm)?.ListeyiYenile();
         };
         IkonlariYukle();
         lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
 
         _bildirim = new AlertControl(components) { AutoFormDelay = 8000 };
-        _bildirim.AlertClick += (_, _) => UyarilariAc();
+        _bildirim.AlertClick += Bildirim_AlertClick;
     }
 
     /// <summary>
@@ -89,6 +91,40 @@ public partial class AnaForm : RibbonForm
             // Yapay zeka hatası programı etkilemesin; sadece durum çubuğunda görünür.
             lblDurum.Caption = "Yapay zeka yorumu alınamadı: " + ex.Message;
         }
+
+        await HaftalikRaporuKontrolEt();
+    }
+
+    /// <summary>Son genel rapordan bu yana 7 gün geçtiyse yeni haftalık rapor üretilir ve bildirilir.</summary>
+    private async Task HaftalikRaporuKontrolEt()
+    {
+        try
+        {
+            var raporServisi = new AIRaporServisi();
+            if (!raporServisi.GenelRaporGerekli())
+                return;
+
+            lblDurum.Caption = "Yapay zeka haftalık raporu hazırlıyor...";
+            await raporServisi.GenelRaporOlusturAsync();
+            lblDurum.Caption = "Haftalık yapay zeka raporu hazır.";
+            (MdiChildren.OfType<AIRaporlariForm>().FirstOrDefault())?.ListeyiYenile();
+            _bildirim.Show(this, RaporBildirimiBasligi, "Yapay zekanın sürü raporu hazır. Görmek için tıklayın.");
+        }
+        catch (Exception ex)
+        {
+            lblDurum.Caption = "Haftalık rapor hazırlanamadı: " + ex.Message;
+        }
+    }
+
+    private const string RaporBildirimiBasligi = "Haftalık rapor hazır";
+
+    /// <summary>Bildirime tıklanınca ilgili ekran açılır: rapor bildirimi raporları, diğerleri uyarıları.</summary>
+    private void Bildirim_AlertClick(object? sender, AlertClickEventArgs e)
+    {
+        if (e.Info.Caption == RaporBildirimiBasligi)
+            FormAc<AIRaporlariForm>();
+        else
+            UyarilariAc();
     }
 
     /// <summary>Ribbon'daki Uyarılar butonunda okunmamış uyarı sayısını gösterir.</summary>

@@ -57,6 +57,21 @@ public static class CiftlikBaglami
         }
         m.AppendLine();
 
+        // ---- Yem stoku ----
+        List<Yem> yemler = isBirimi.Repo<Yem>().Listele();
+        if (yemler.Count > 0)
+        {
+            m.AppendLine("## Yem stoku (son 14 günün ortalama tüketimine göre kaç gün yeteceği)");
+            var tuketim = yemlemeler.SelectMany(g => g).GroupBy(y => y.YemId).ToDictionary(g => g.Key, g => g.Sum(y => y.ToplamKg) / 14m);
+            foreach (Yem y in yemler.OrderBy(y => y.Ad))
+            {
+                decimal gunluk = tuketim.GetValueOrDefault(y.Id);
+                string yeterlilik = gunluk > 0 ? $", günde ort. {gunluk:n1} kg kullanılıyor, yaklaşık {y.Stok / gunluk:n0} gün yeter" : ", son 14 günde kullanılmadı";
+                m.AppendLine($"- {y.Ad} ({Enum(y.Tur)}): stok {y.Stok:n0} kg, {y.BirimFiyat:n2} TL/kg{yeterlilik}");
+            }
+            m.AppendLine();
+        }
+
         // ---- Besi performansı ----
         List<BesiPerformansSatiri> performans = new BesiPerformansServisi().Hesapla(bugun.AddDays(-60), bugun);
         m.AppendLine("## Besi performansı (son 60 gün, tartımı olan hayvanlar)");
