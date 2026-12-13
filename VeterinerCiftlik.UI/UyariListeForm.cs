@@ -47,6 +47,12 @@ public partial class UyariListeForm : XtraForm
 
         // Kuralların ne zaman uyardığı, "Kurallar" butonunun ipucunda.
         btnKurallar.SuperTip = KurallarIpucu();
+
+        if (!_servis.YapayZekaHazir)
+        {
+            btnYorum.Enabled = false;
+            btnYorum.ToolTip = "Yapay zeka kapalı: API anahtarı tanımlı değil (README > Yapay zeka kurulumu).";
+        }
     }
 
     protected override void OnLoad(EventArgs e)
@@ -151,6 +157,35 @@ public partial class UyariListeForm : XtraForm
         catch (Exception ex)
         {
             Mesajlar.Hata(this, ex);
+        }
+    }
+
+    /// <summary>Yorumu olmayan okunmamış uyarılar için yapay zekadan açıklama ister (ekran donmaz).</summary>
+    private async void BtnYorum_Click(object sender, EventArgs e)
+    {
+        btnYorum.Enabled = false;
+        btnYorum.Text = "Yorumlar isteniyor...";
+        try
+        {
+            int sayi = await _servis.YorumlariOlusturAsync();
+            if (IsDisposed)
+                return;
+            Degisti();
+            XtraMessageBox.Show(this, sayi == 0 ? "Yorum bekleyen uyarı yok." : $"{sayi} uyarıya yapay zeka yorumu eklendi.",
+                "Yapay zeka", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+                Mesajlar.Hata(this, ex);
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                btnYorum.Text = "Yapay Zeka Yorumu Al";
+                btnYorum.Enabled = true;
+            }
         }
     }
 

@@ -34,6 +34,7 @@ namespace VeterinerCiftlik.UI
             btnTumunuOkundu = new DevExpress.XtraEditors.SimpleButton();
             btnSil = new DevExpress.XtraEditors.SimpleButton();
             chkOkunanlar = new DevExpress.XtraEditors.CheckEdit();
+            btnYorum = new DevExpress.XtraEditors.SimpleButton();
             gridControl = new DevExpress.XtraGrid.GridControl();
             gridView = new DevExpress.XtraGrid.Views.Grid.GridView();
             ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
@@ -51,6 +52,7 @@ namespace VeterinerCiftlik.UI
             pnlUst.Controls.Add(btnTumunuOkundu);
             pnlUst.Controls.Add(btnSil);
             pnlUst.Controls.Add(chkOkunanlar);
+            pnlUst.Controls.Add(btnYorum);
             pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             pnlUst.Location = new System.Drawing.Point(0, 0);
             pnlUst.Name = "pnlUst";
@@ -104,6 +106,15 @@ namespace VeterinerCiftlik.UI
             chkOkunanlar.TabIndex = 4;
             chkOkunanlar.CheckedChanged += ChkOkunanlar_CheckedChanged;
             //
+            // btnYorum
+            //
+            btnYorum.Location = new System.Drawing.Point(736, 10);
+            btnYorum.Name = "btnYorum";
+            btnYorum.Size = new System.Drawing.Size(170, 32);
+            btnYorum.TabIndex = 5;
+            btnYorum.Text = "Yapay Zeka Yorumu Al";
+            btnYorum.Click += BtnYorum_Click;
+            //
             // gridControl
             //
             gridControl.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -150,6 +161,7 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraEditors.SimpleButton btnTumunuOkundu;
         private DevExpress.XtraEditors.SimpleButton btnSil;
         private DevExpress.XtraEditors.CheckEdit chkOkunanlar;
+        private DevExpress.XtraEditors.SimpleButton btnYorum;
         private DevExpress.XtraGrid.GridControl gridControl;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView;
     }

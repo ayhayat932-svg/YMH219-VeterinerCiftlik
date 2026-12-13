@@ -52,13 +52,17 @@ public partial class AnaForm : RibbonForm
         _bildirim.AlertClick += (_, _) => UyarilariAc();
     }
 
-    /// <summary>Pencere ekrana geldikten sonra uyarı kuralları çalışır (açılış beklemesin diye OnShown'da).</summary>
-    protected override void OnShown(EventArgs e)
+    /// <summary>
+    /// Pencere ekrana geldikten sonra açılış işleri yapılır (açılış beklemesin diye OnShown'da):
+    /// önce uyarı kuralları, sonra arka planda yapay zeka işleri. Yapay zeka cevabı beklenirken program kullanılabilir.
+    /// </summary>
+    protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        var uyariServisi = new UyariServisi();
         try
         {
-            int yeni = new UyariServisi().KurallariCalistir();
+            int yeni = uyariServisi.KurallariCalistir();
             UyariSayisiniGuncelle();
             if (yeni > 0)
                 _bildirim.Show(this, "Yeni uyarılar", $"{yeni} yeni uyarı var. Görmek için tıklayın.");
@@ -67,6 +71,23 @@ public partial class AnaForm : RibbonForm
         {
             // Veritabanına ulaşılamasa da program açılsın; ekranlar kendi hatasını gösterir.
             lblDurum.Caption = "Uyarılar kontrol edilemedi: " + ex.Message;
+            return;
+        }
+
+        if (!uyariServisi.YapayZekaHazir)
+            return;
+
+        try
+        {
+            lblDurum.Caption = "Yapay zeka uyarıları yorumluyor...";
+            int yorumlanan = await uyariServisi.YorumlariOlusturAsync();
+            lblDurum.Caption = yorumlanan > 0 ? $"{yorumlanan} uyarıya yapay zeka yorumu eklendi." : "Hazır";
+            (MdiChildren.OfType<UyariListeForm>().FirstOrDefault())?.ListeyiYenile();
+        }
+        catch (Exception ex)
+        {
+            // Yapay zeka hatası programı etkilemesin; sadece durum çubuğunda görünür.
+            lblDurum.Caption = "Yapay zeka yorumu alınamadı: " + ex.Message;
         }
     }
 
