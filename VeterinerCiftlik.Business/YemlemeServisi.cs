@@ -49,6 +49,9 @@ public class YemlemeServisi : BaseServis<YemlemeKaydi>
         Yem yem = isBirimi.Repo<Yem>().Getir(yeni.YemId)
             ?? throw new IsKuraliException("Yem seçilmelidir.");
 
+        // Tavuk grubuna sığır yemi gibi türe uymayan yem verilemez.
+        YemServisi.TureUygunlukDenetle(isBirimi, yem, grup.HayvanTuruId, $"\"{grup.Ad}\" grubu");
+
         int id = yeni.Id, grupId = yeni.GrupId, yemId = yeni.YemId;
         DateTime gun = yeni.Tarih.Date;
         if (isBirimi.Repo<YemlemeKaydi>().VarMi(y => y.GrupId == grupId && y.YemId == yemId && y.Tarih.Date == gun && y.Id != id))

@@ -39,8 +39,17 @@ public class GrupServisi : BaseServis<Grup>
             && isBirimi.Repo<GrupGecmisi>().VarMi(g => g.GrupId == id))
             throw new IsKuraliException("Bu grupta hayvan bulunmuş, türü değiştirilemez. Yeni bir grup açın.");
 
-        if (yeni.RasyonId is int rasyonId && isBirimi.Repo<Rasyon>().Getir(rasyonId) is null)
-            throw new IsKuraliException("Seçilen rasyon bulunamadı, silinmiş olabilir.");
+        if (yeni.RasyonId is int rasyonId)
+        {
+            Rasyon rasyon = isBirimi.Repo<Rasyon>().Getir(rasyonId)
+                ?? throw new IsKuraliException("Seçilen rasyon bulunamadı, silinmiş olabilir.");
+
+            // Rasyondaki her yem grubun türüne uygun olmalı (tavuk grubuna at peleti içeren rasyon atanamaz).
+            var yemler = isBirimi.Repo<Yem>();
+            foreach (RasyonDetay satir in isBirimi.Repo<RasyonDetay>().Bul(d => d.RasyonId == rasyonId))
+                YemServisi.TureUygunlukDenetle(isBirimi, yemler.Getir(satir.YemId)!, yeni.HayvanTuruId,
+                    $"\"{rasyon.Ad}\" rasyonu \"{yeni.Ad}\" grubuna atanamaz, grup");
+        }
 
         PadoguDenetle(isBirimi, yeni, eski);
     }

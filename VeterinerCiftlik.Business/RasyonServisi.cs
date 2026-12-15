@@ -55,7 +55,32 @@ public class RasyonServisi : BaseServis<Rasyon>
         if (tekrarlanan is not null)
             throw new IsKuraliException(
                 $"{yemler.Getir(tekrarlanan.Key)!.Ad} rasyonda birden fazla kez var. Miktarları tek satırda birleştirin.");
+
+        // Türe özel yemler tek bir türe ait olmalı: tavuk yemi ile at peleti aynı rasyonda olursa
+        // bu rasyon hiçbir gruba atanamaz.
+        var turler = yeni.Detaylar.Select(d => yemler.Getir(d.YemId)!).Where(y => y.HayvanTuruId is not null)
+            .GroupBy(y => y.HayvanTuruId!.Value).ToList();
+        if (turler.Count > 1)
+            throw new IsKuraliException(
+                $"Rasyonda farklı türlere özel yemler var ({string.Join(", ", turler.Select(t => t.First().Ad))}). " +
+                "Bir rasyon tek bir türe ait özel yemler ve ortak yemlerden oluşmalı.");
+
+        // Gruba atanmış rasyon, o grubun türüne uymayan yemle değiştirilemez.
+        if (eski is not null)
+        {
+            foreach (Grup grup in isBirimi.Repo<Grup>().Bul(g => g.RasyonId == id))
+                foreach (RasyonDetay satir in yeni.Detaylar)
+                    YemServisi.TureUygunlukDenetle(isBirimi, yemler.Getir(satir.YemId)!, grup.HayvanTuruId,
+                        $"bu rasyon \"{grup.Ad}\" grubuna atanmış, grup");
+        }
     }
+
+    /// <summary>
+    /// Verilen türdeki bir gruba atanabilecek rasyonlar: bütün yemleri o türe uygun olanlar.
+    /// Grup formundaki rasyon listesi bunu kullanır.
+    /// </summary>
+    public List<Rasyon> TureUygunlar(int hayvanTuruId) =>
+        Listele().Where(r => r.Detaylar.All(d => d.Yem.TureUygunMu(hayvanTuruId))).ToList();
 
     /// <summary>Eski satırlar silinir, ekrandaki satırlar yeniden yazılır.</summary>
     private protected override void GuncellemedenOnce(IIsBirimi isBirimi, Rasyon yeni, Rasyon kayitli)
