@@ -31,8 +31,18 @@ public class Yem : BaseEntity
         set => _stok = NegatifOlmayanSayi(value, "Stok");
     }
 
+    /// <summary>
+    /// Yemin hangi hayvan türü için olduğu. Null ise tüm türlere verilebilir (saman, yonca, mısır gibi ortak yemler).
+    /// Örn. etlik piliç yemi sadece tavuğa, at peleti sadece ata verilir.
+    /// </summary>
+    public int? HayvanTuruId { get; set; }
+    public HayvanTuru? HayvanTuru { get; set; }
+
     public ICollection<RasyonDetay> RasyonDetaylari { get; set; } = new List<RasyonDetay>();
     public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
+
+    /// <summary>Bu yem verilen türdeki hayvanlara verilebilir mi? (Türe özel değilse her türe verilir.)</summary>
+    public bool TureUygunMu(int hayvanTuruId) => HayvanTuruId is null || HayvanTuruId == hayvanTuruId;
 
     public override string ToString() => Ad;
 }

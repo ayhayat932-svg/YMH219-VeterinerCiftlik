@@ -23,6 +23,20 @@ public static class UyariEsikleri
     /// <summary>Besideki küçükbaş için beklenen en düşük günlük canlı ağırlık artışı (kg/gün).</summary>
     public const decimal KucukbasEnDusukGunlukArtis = 0.15m;
 
+    /// <summary>Besideki kanatlı (etlik piliç) için beklenen en düşük günlük canlı ağırlık artışı (kg/gün).</summary>
+    public const decimal KanatliEnDusukGunlukArtis = 0.04m;
+
+    // Tek tırnaklılar (at) besi amacıyla tutulmadığı için düşük verim kuralı onlara uygulanmaz.
+
+    /// <summary>Kategoriye göre beklenen en düşük günlük artış; null ise bu kategoride verim denetlenmez.</summary>
+    public static decimal? EnDusukGunlukArtis(Entities.Enums.HayvanKategorisi kategori) => kategori switch
+    {
+        Entities.Enums.HayvanKategorisi.Buyukbas => BuyukbasEnDusukGunlukArtis,
+        Entities.Enums.HayvanKategorisi.Kucukbas => KucukbasEnDusukGunlukArtis,
+        Entities.Enums.HayvanKategorisi.Kanatli => KanatliEnDusukGunlukArtis,
+        _ => null
+    };
+
     /// <summary>İki tartım arası bundan kısaysa artış hesabı güvenilir sayılmaz (tartım hatası etkisi büyük).</summary>
     public const int VerimEnAzGun = 7;
 

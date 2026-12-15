@@ -23,6 +23,9 @@ public class HayvanTuru : BaseEntity
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
     public ICollection<Grup> Gruplar { get; set; } = new List<Grup>();
 
+    /// <summary>Sadece bu türe verilen yemler (ortak yemler burada yer almaz).</summary>
+    public ICollection<Yem> Yemler { get; set; } = new List<Yem>();
+
     /// <summary>ComboBox gibi listelerde nesne yerine adın görünmesi için.</summary>
     public override string ToString() => Ad;
 }

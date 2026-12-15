@@ -531,6 +531,9 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("HayvanTuruId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
@@ -545,6 +548,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
                     b.HasIndex("Ad")
                         .IsUnique();
+
+                    b.HasIndex("HayvanTuruId");
 
                     b.ToTable("Yemler");
                 });
@@ -744,6 +749,16 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("Padok");
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Yem", b =>
+                {
+                    b.HasOne("VeterinerCiftlik.Entities.HayvanTuru", "HayvanTuru")
+                        .WithMany("Yemler")
+                        .HasForeignKey("HayvanTuruId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("HayvanTuru");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.YemlemeKaydi", b =>
                 {
                     b.HasOne("VeterinerCiftlik.Entities.Grup", "Grup")
@@ -796,6 +811,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("Gruplar");
 
                     b.Navigation("Hayvanlar");
+
+                    b.Navigation("Yemler");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Padok", b =>

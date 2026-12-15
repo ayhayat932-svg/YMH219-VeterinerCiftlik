@@ -13,7 +13,7 @@ public class DusukVerimKurali : UyariKurali
 
     public override string Aciklama =>
         $"Besideki hayvanın günlük artışı eşiğin altındaysa uyarır (büyükbaş {UyariEsikleri.BuyukbasEnDusukGunlukArtis} kg/gün, " +
-        $"küçükbaş {UyariEsikleri.KucukbasEnDusukGunlukArtis} kg/gün).";
+        $"küçükbaş {UyariEsikleri.KucukbasEnDusukGunlukArtis} kg/gün, kanatlı {UyariEsikleri.KanatliEnDusukGunlukArtis} kg/gün; at için denetlenmez).";
 
     internal override IEnumerable<Uyari> Denetle(UyariVerisi veri)
     {
@@ -35,16 +35,16 @@ public class DusukVerimKurali : UyariKurali
             if (gun < UyariEsikleri.VerimEnAzGun)
                 continue; // Çok kısa aralıkta tartım hatası sonucu çok etkiler.
 
-            decimal gunlukArtis = (son.Kilo - onceki.kilo) / gun;
-            decimal esik = hayvan.HayvanTuru.Kategori == HayvanKategorisi.Buyukbas
-                ? UyariEsikleri.BuyukbasEnDusukGunlukArtis
-                : UyariEsikleri.KucukbasEnDusukGunlukArtis;
+            // Eşik kategoriye göre (büyükbaş, küçükbaş, kanatlı); tek tırnaklılarda verim denetlenmez.
+            if (UyariEsikleri.EnDusukGunlukArtis(hayvan.HayvanTuru.Kategori) is not decimal esik)
+                continue;
 
+            decimal gunlukArtis = (son.Kilo - onceki.kilo) / gun;
             if (gunlukArtis < 0 || gunlukArtis >= esik)
                 continue;
 
             yield return HayvanUyarisi(hayvan, OnemDerecesi.Orta,
-                $"{hayvan.KupeNo}: son {gun} günde günlük artış {gunlukArtis:n3} kg/gün, beklenen en az {esik:n2} kg/gün " +
+                $"{hayvan.KupeNo}: son {gun} günde günlük artış {gunlukArtis:n3} kg/gün, beklenen en az {esik:n3} kg/gün " +
                 $"({onceki.kilo:n1} → {son.Kilo:n1} kg, son tartım {son.Tarih:dd.MM.yyyy}).");
         }
     }
