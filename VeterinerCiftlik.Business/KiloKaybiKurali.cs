@@ -48,8 +48,8 @@ public class KiloKaybiKurali : UyariKurali
 
             yield return HayvanUyarisi(hayvan,
                 oran >= UyariEsikleri.KiloKaybiYuksekOran ? OnemDerecesi.Yuksek : OnemDerecesi.Orta,
-                $"{hayvan.KupeNo}: {zirve.Tarih:dd.MM.yyyy} - {son.Tarih:dd.MM.yyyy} arasında {kayip:n1} kg kayıp " +
-                $"({zirve.Kilo:n1} → {son.Kilo:n1} kg, %{oran * 100:n1}" +
+                $"{hayvan.KupeNo}: {zirve.Tarih:dd.MM.yyyy} - {son.Tarih:dd.MM.yyyy} arasında {kayip:n2} kg kayıp " +
+                $"({zirve.Kilo:n2} → {son.Kilo:n2} kg, %{oran * 100:n1}" +
                 (tartimSayisi > 1 ? $", üst üste {tartimSayisi} tartımda düşüş)." : ")."));
         }
     }

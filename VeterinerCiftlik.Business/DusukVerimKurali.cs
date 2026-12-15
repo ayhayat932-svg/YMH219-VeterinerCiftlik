@@ -45,7 +45,7 @@ public class DusukVerimKurali : UyariKurali
 
             yield return HayvanUyarisi(hayvan, OnemDerecesi.Orta,
                 $"{hayvan.KupeNo}: son {gun} günde günlük artış {gunlukArtis:n3} kg/gün, beklenen en az {esik:n3} kg/gün " +
-                $"({onceki.kilo:n1} → {son.Kilo:n1} kg, son tartım {son.Tarih:dd.MM.yyyy}).");
+                $"({onceki.kilo:n2} → {son.Kilo:n2} kg, son tartım {son.Tarih:dd.MM.yyyy}).");
         }
     }
 }

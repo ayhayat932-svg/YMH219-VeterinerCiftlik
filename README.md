@@ -2,7 +2,7 @@
 
 Nesne Tabanlı Programlama (YMH219) dersi bireysel dönem projesi.
 
-Büyükbaş ve küçükbaş hayvan yetiştiren, **besi odaklı** tek bir çiftliğin yönetimi için masaüstü uygulaması. Hayvan kayıtları, grup bazlı yemleme, tartım ile canlı ağırlık artışı, yem dönüşüm oranı, süt, sağlık ve aşı takibi yapılır. Yapay zeka destekli bir veteriner asistanı ve kural tabanlı bir uyarı sistemi bulunur.
+Büyükbaş, küçükbaş, kanatlı (tavuk) ve at yetiştiren, **besi odaklı** tek bir çiftliğin yönetimi için masaüstü uygulaması. Hayvan kayıtları, grup bazlı yemleme, tartım ile canlı ağırlık artışı, yem dönüşüm oranı, süt, sağlık ve aşı takibi yapılır. Yapay zeka destekli bir veteriner asistanı ve kural tabanlı bir uyarı sistemi bulunur.
 
 ## Teknolojiler
 
@@ -82,6 +82,7 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Hayvan CRUD ekranı
 - [x] Padok, grup ve hayvan türü ekranları
 - [x] Yem ve rasyon ekranları, gruba rasyon atama
+- [x] Tavuk ve at desteği: yemler hayvan türüne bağlanabilir (boş = ortak yem); gruba sadece türüne uygun yem ve rasyon verilebilir
 - [x] Besi takibi: tartım (günlük canlı ağırlık artışı), yemleme (stoktan düşme), süt kayıtları
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [x] Sağlık ve aşı takibi: sağlık kayıtları, aşı kayıtları ve sonraki doz durumu (geciken / yaklaşan)
