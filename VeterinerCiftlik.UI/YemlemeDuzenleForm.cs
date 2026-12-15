@@ -54,9 +54,15 @@ public partial class YemlemeDuzenleForm : DuzenlemeFormTemel
 
     // ---- Olaylar ----
 
-    /// <summary>Tarih ya da grup değişince o gün gruptaki hayvan sayısı yeniden gösterilir.</summary>
+    /// <summary>
+    /// Tarih ya da grup değişince o gün gruptaki hayvan sayısı yeniden gösterilir.
+    /// Grup değişince yem listesi grubun türüne uygun yemlere (türe özel + ortak) daraltılır.
+    /// </summary>
     private void Secim_EditValueChanged(object sender, EventArgs e)
     {
+        if (sender == lkpGrup)
+            YemListesiniDaralt();
+
         if (lkpGrup.EditValue is not int grupId || dtTarih.EditValue is not DateTime tarih)
         {
             txtHayvanSayisi.Text = "";
@@ -66,6 +72,24 @@ public partial class YemlemeDuzenleForm : DuzenlemeFormTemel
         try
         {
             txtHayvanSayisi.Text = _servis.HayvanSayisi(grupId, tarih).ToString();
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
+
+    private void YemListesiniDaralt()
+    {
+        try
+        {
+            var servis = new YemServisi();
+            List<Yem> yemler = lkpGrup.GetSelectedDataRow() is Grup grup ? servis.TureUygunlar(grup.HayvanTuruId) : servis.Listele();
+            lkpYem.Properties.DataSource = yemler;
+
+            // Seçili yem yeni gruba uygun değilse seçim kaldırılır.
+            if (lkpYem.EditValue is int yemId && !yemler.Any(y => y.Id == yemId))
+                lkpYem.EditValue = null;
         }
         catch (Exception ex)
         {

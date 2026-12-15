@@ -18,6 +18,8 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
 
     protected override void FormuHazirla()
     {
+        lkpHayvanTuru.Properties.DataSource = new HayvanTuruServisi().Listele();
+
         if (KayitId is not int id)
         {
             Text = "Yeni Yem";
@@ -29,6 +31,7 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
         Text = $"Yem Düzenle - {yem.Ad}";
         txtAd.Text = yem.Ad;
         cmbTur.EditValue = yem.Tur;
+        lkpHayvanTuru.EditValue = yem.HayvanTuruId;
         spnBirimFiyat.Value = yem.BirimFiyat;
         spnStok.Value = yem.Stok;
     }
@@ -38,6 +41,7 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
         var yem = new Yem { Id = KayitId ?? 0 };
         Aktar(txtAd, () => yem.Ad = txtAd.Text);
         Aktar(cmbTur, () => yem.Tur = (YemTuru)cmbTur.EditValue);
+        Aktar(lkpHayvanTuru, () => yem.HayvanTuruId = lkpHayvanTuru.EditValue as int?); // Boş = tüm türler.
         Aktar(spnBirimFiyat, () => yem.BirimFiyat = spnBirimFiyat.Value);
         Aktar(spnStok, () => yem.Stok = spnStok.Value);
         return yem;

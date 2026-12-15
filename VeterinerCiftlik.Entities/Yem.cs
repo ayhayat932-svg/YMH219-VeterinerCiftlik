@@ -41,6 +41,10 @@ public class Yem : BaseEntity
     public ICollection<RasyonDetay> RasyonDetaylari { get; set; } = new List<RasyonDetay>();
     public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
 
+    /// <summary>Listelerde gösterilen tür adı; türe özel değilse "Tüm türler". (HayvanTuru yüklenmişse doğrudur.)</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string HayvanTuruAdi => HayvanTuruId is null ? "Tüm türler" : HayvanTuru?.Ad ?? "";
+
     /// <summary>Bu yem verilen türdeki hayvanlara verilebilir mi? (Türe özel değilse her türe verilir.)</summary>
     public bool TureUygunMu(int hayvanTuruId) => HayvanTuruId is null || HayvanTuruId == hayvanTuruId;
 

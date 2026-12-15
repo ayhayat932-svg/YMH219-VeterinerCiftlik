@@ -14,6 +14,7 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
     {
         InitializeComponent();
         cmbAmac.Properties.Items.AddEnum(typeof(GrupAmaci));
+        lkpTur.EditValueChanged += (_, _) => RasyonListesiniDaralt();
     }
 
     protected override void FormuHazirla()
@@ -32,7 +33,7 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
         Grup grup = _servis.Getir(id);
         Text = $"Grup Düzenle - {grup.Ad}";
         txtAd.Text = grup.Ad;
-        lkpTur.EditValue = grup.HayvanTuruId;
+        lkpTur.EditValue = grup.HayvanTuruId; // Rasyon listesini de türe göre daraltır.
         cmbAmac.EditValue = grup.Amac;
         lkpPadok.EditValue = grup.PadokId;
         lkpRasyon.EditValue = grup.RasyonId;
@@ -50,4 +51,25 @@ public partial class GrupDuzenleForm : DuzenlemeFormTemel
     }
 
     protected override void Kaydet(BaseEntity kayit) => _servis.Kaydet((Grup)kayit);
+
+    /// <summary>Tür seçilince sadece o türe uygun rasyonlar listelenir (tavuk grubuna at rasyonu seçilemesin).</summary>
+    private void RasyonListesiniDaralt()
+    {
+        if (DesignMode)
+            return;
+
+        try
+        {
+            var servis = new RasyonServisi();
+            List<Rasyon> rasyonlar = lkpTur.EditValue is int turId ? servis.TureUygunlar(turId) : servis.Listele();
+            lkpRasyon.Properties.DataSource = rasyonlar;
+
+            if (lkpRasyon.EditValue is int rasyonId && !rasyonlar.Any(r => r.Id == rasyonId))
+                lkpRasyon.EditValue = null;
+        }
+        catch (Exception ex)
+        {
+            Mesajlar.Hata(this, ex);
+        }
+    }
 }

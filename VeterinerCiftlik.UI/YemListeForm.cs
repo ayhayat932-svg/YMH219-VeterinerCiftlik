@@ -13,6 +13,7 @@ public class YemListeForm : ListeFormTemel
         Text = "Yemler";
         SutunEkle("Ad", "Yem Adı");
         EnumSutunuEkle<YemTuru>("Tur", "Tür");
+        SutunEkle("HayvanTuruAdi", "Hayvan Türü");
         SutunEkle("BirimFiyat", "Kg Fiyatı", "{0:n2} TL");
         SutunEkle("Stok", "Stok", "{0:n2} kg");
     }
