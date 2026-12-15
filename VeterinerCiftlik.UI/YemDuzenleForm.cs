@@ -8,12 +8,16 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
 {
     private readonly YemServisi _servis = new();
 
+    /// <summary>Yeni yemde önceden seçili gelecek hayvan türü (yem listesindeki filtre).</summary>
+    private readonly int? _varsayilanHayvanTuruId;
+
     public YemDuzenleForm() : this(null) { }
 
-    public YemDuzenleForm(int? kayitId) : base(kayitId)
+    public YemDuzenleForm(int? kayitId, int? varsayilanHayvanTuruId = null) : base(kayitId)
     {
         InitializeComponent();
         cmbTur.Properties.Items.AddEnum(typeof(YemTuru));
+        _varsayilanHayvanTuruId = varsayilanHayvanTuruId;
     }
 
     protected override void FormuHazirla()
@@ -24,6 +28,7 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
         {
             Text = "Yeni Yem";
             cmbTur.EditValue = YemTuru.Kaba;
+            lkpHayvanTuru.EditValue = _varsayilanHayvanTuruId; // Kullanıcı temizleyip ortak yem yapabilir.
             return;
         }
 

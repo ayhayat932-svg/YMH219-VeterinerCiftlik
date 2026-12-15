@@ -35,6 +35,25 @@ public partial class ListeFormTemel : XtraForm
     /// <summary>Alt sınıfların gridi özelleştirebilmesi için (ör. satır renklendirme).</summary>
     protected DevExpress.XtraGrid.Views.Grid.GridView Grid => gridView;
 
+    /// <summary>
+    /// Butonların sağına bir kontrol (ör. filtre) ekler: "etiket: [kontrol]".
+    /// Alt sınıf filtre değişince <see cref="Yenile"/> çağırır.
+    /// </summary>
+    protected void UstPaneleEkle(string etiket, Control kontrol, int genislik = 220)
+    {
+        int x = btnYenile.Right + 30;
+        var lbl = new LabelControl { Text = etiket, AutoSizeMode = LabelAutoSizeMode.Default };
+        pnlUst.Controls.Add(lbl);
+        lbl.Location = new Point(x, (pnlUst.Height - lbl.Height) / 2);
+
+        kontrol.Width = genislik;
+        pnlUst.Controls.Add(kontrol);
+        kontrol.Location = new Point(lbl.Right + 8, (pnlUst.Height - kontrol.Height) / 2);
+    }
+
+    /// <summary>Filtre gibi ekran içi değişikliklerden sonra listeyi yeniden yükler.</summary>
+    protected void Yenile() => ListeyiYenile();
+
     // ---- Sütun yardımcıları ----
 
     /// <param name="alan">Property adı. Noktayla bağlı kayda geçilebilir: "HayvanTuru.Ad".</param>
