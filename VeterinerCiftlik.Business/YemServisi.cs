@@ -1,5 +1,6 @@
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -8,15 +9,26 @@ public class YemServisi : BaseServis<Yem>
     public override List<Yem> Listele()
     {
         using var isBirimi = new IsBirimi();
-        return isBirimi.Repo<Yem>().Listele(null, y => y.HayvanTuru).OrderBy(y => y.Ad).ToList();
+        return isBirimi.Repo<Yem>().Listele().OrderBy(y => y.Ad).ToList();
     }
 
-    /// <summary>Verilen türe verilebilecek yemler: o türe özel olanlar ve ortak (türü boş) yemler.</summary>
-    public List<Yem> TureUygunlar(int hayvanTuruId)
+    /// <summary>Verilen kategorideki hayvanlara verilebilecek yemler: o kategoriye özel olanlar ve ortak yemler.</summary>
+    public List<Yem> KategoriyeUygunlar(HayvanKategorisi kategori)
     {
         using var isBirimi = new IsBirimi();
         return isBirimi.Repo<Yem>()
-            .Listele(y => y.HayvanTuruId == null || y.HayvanTuruId == hayvanTuruId, y => y.HayvanTuru)
+            .Listele(y => y.Kategori == null || y.Kategori == kategori)
+            .OrderBy(y => y.Ad)
+            .ToList();
+    }
+
+    /// <summary>Verilen türdeki (ör. grubun türü) hayvanlara verilebilecek yemler; türün kategorisine bakılır.</summary>
+    public List<Yem> TureUygunlar(int hayvanTuruId)
+    {
+        using var isBirimi = new IsBirimi();
+        HayvanKategorisi kategori = TurunKategorisi(isBirimi, hayvanTuruId);
+        return isBirimi.Repo<Yem>()
+            .Listele(y => y.Kategori == null || y.Kategori == kategori)
             .OrderBy(y => y.Ad)
             .ToList();
     }
@@ -30,25 +42,28 @@ public class YemServisi : BaseServis<Yem>
         if (isBirimi.Repo<Yem>().VarMi(y => y.Ad == ad && y.Id != id))
             throw new IsKuraliException(AyniKayitMesaji(yeni));
 
-        if (yeni.HayvanTuruId is not int turId)
-            return; // Ortak yem: her türe verilebilir, çelişki olamaz.
+        if (yeni.Kategori is not HayvanKategorisi kategori)
+            return; // Ortak yem: her hayvana verilebilir, çelişki olamaz.
 
-        HayvanTuru tur = isBirimi.Repo<HayvanTuru>().Getir(turId)
-            ?? throw new IsKuraliException("Seçilen hayvan türü bulunamadı, silinmiş olabilir.");
+        if (!Enum.IsDefined(kategori))
+            throw new IsKuraliException("Geçersiz hayvan kategorisi.");
 
-        if (eski is null || eski.HayvanTuruId == turId)
+        if (eski is null || eski.Kategori == kategori)
             return;
 
-        // Yem başka türden bir gruba verilmişse ya da o gruba atanmış bir rasyonda varsa türe özel yapılamaz.
-        var gruplar = isBirimi.Repo<Grup>();
+        // Yem başka kategoriden bir gruba verilmişse ya da öyle bir gruba atanmış rasyonda varsa o kategoriye özel yapılamaz.
         var yemlenenGrupIdleri = isBirimi.Repo<YemlemeKaydi>().Bul(y => y.YemId == id).Select(y => y.GrupId).Distinct().ToList();
         var rasyonIdleri = isBirimi.Repo<RasyonDetay>().Bul(d => d.YemId == id).Select(d => d.RasyonId).Distinct().ToList();
 
-        Grup? celisen = gruplar.Bul(g => g.HayvanTuruId != turId && (yemlenenGrupIdleri.Contains(g.Id) || (g.RasyonId != null && rasyonIdleri.Contains(g.RasyonId.Value))))
+        Grup? celisen = isBirimi.Repo<Grup>()
+            .Listele(g => g.HayvanTuru.Kategori != kategori
+                && (yemlenenGrupIdleri.Contains(g.Id) || (g.RasyonId != null && rasyonIdleri.Contains(g.RasyonId.Value))),
+                g => g.HayvanTuru)
             .FirstOrDefault();
         if (celisen is not null)
             throw new IsKuraliException(
-                $"{yeni.Ad} \"{celisen.Ad}\" grubunda (başka bir türde) kullanılıyor; sadece {tur.Ad} için yapılamaz.");
+                $"{yeni.Ad} \"{celisen.Ad}\" grubunda ({celisen.HayvanTuru.Ad}, {celisen.HayvanTuru.Kategori.GorunenAd()}) kullanılıyor; " +
+                $"sadece {kategori.GorunenAd()} hayvanlara özel yapılamaz.");
     }
 
     private protected override void Aktar(Yem yeni, Yem kayitli)
@@ -57,17 +72,25 @@ public class YemServisi : BaseServis<Yem>
         kayitli.Tur = yeni.Tur;
         kayitli.BirimFiyat = yeni.BirimFiyat;
         kayitli.Stok = yeni.Stok;
-        kayitli.HayvanTuruId = yeni.HayvanTuruId;
+        kayitli.Kategori = yeni.Kategori;
     }
 
-    /// <summary>Yem verilen türe uygun değilse anlaşılır mesajla hata fırlatır (yemleme ve rasyon kuralları kullanır).</summary>
+    internal static HayvanKategorisi TurunKategorisi(IIsBirimi isBirimi, int hayvanTuruId) =>
+        (isBirimi.Repo<HayvanTuru>().Getir(hayvanTuruId)
+            ?? throw new IsKuraliException("Hayvan türü bulunamadı, silinmiş olabilir.")).Kategori;
+
+    /// <summary>
+    /// Yem verilen türdeki hayvanlara uygun değilse anlaşılır mesajla hata fırlatır
+    /// (yemleme, grup ve rasyon kuralları kullanır). Karar türün kategorisine göre verilir.
+    /// </summary>
     internal static void TureUygunlukDenetle(IIsBirimi isBirimi, Yem yem, int hayvanTuruId, string neyeVeriliyor)
     {
-        if (yem.TureUygunMu(hayvanTuruId))
+        HayvanTuru tur = isBirimi.Repo<HayvanTuru>().Getir(hayvanTuruId)
+            ?? throw new IsKuraliException("Hayvan türü bulunamadı, silinmiş olabilir.");
+        if (yem.KategoriyeUygunMu(tur.Kategori))
             return;
 
-        string yemTuru = isBirimi.Repo<HayvanTuru>().Getir(yem.HayvanTuruId!.Value)?.Ad ?? "başka bir tür";
-        string hedefTuru = isBirimi.Repo<HayvanTuru>().Getir(hayvanTuruId)?.Ad ?? "bu tür";
-        throw new IsKuraliException($"{yem.Ad} sadece {yemTuru} içindir; {neyeVeriliyor} {hedefTuru} türünde.");
+        throw new IsKuraliException(
+            $"{yem.Ad} sadece {yem.KategoriAdi} hayvanlar içindir; {neyeVeriliyor} {tur.Ad} ({tur.Kategori.GorunenAd()}).");
     }
 }

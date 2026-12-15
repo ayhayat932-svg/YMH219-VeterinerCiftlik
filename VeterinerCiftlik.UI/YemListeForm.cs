@@ -7,76 +7,45 @@ using VeterinerCiftlik.Entities.Enums;
 namespace VeterinerCiftlik.UI;
 
 /// <summary>
-/// Yem listesi. Üstteki "Hayvan türü" seçimiyle o türe verilebilecek bütün yemler
-/// (türe özel olanlar + ortak yemler) listelenir; boş bırakılırsa bütün yemler görünür.
+/// Yem listesi. Üstteki "Hayvan kategorisi" seçimiyle (Büyükbaş, Küçükbaş, Kanatlı, Tek Tırnaklı)
+/// o kategorideki hayvanlara verilebilecek bütün yemler (kategoriye özel + ortak) listelenir;
+/// boş bırakılırsa bütün yemler görünür.
 /// </summary>
 public class YemListeForm : ListeFormTemel
 {
     private readonly YemServisi _servis = new();
-    private readonly LookUpEdit _lkpHayvanTuru = new();
-    private bool _filtreGuncelleniyor;
+    private readonly ImageComboBoxEdit _cmbKategori = new();
 
     public YemListeForm()
     {
         Text = "Yemler";
         SutunEkle("Ad", "Yem Adı");
         EnumSutunuEkle<YemTuru>("Tur", "Tür");
-        SutunEkle("HayvanTuruAdi", "Hayvan Türü");
+        SutunEkle("KategoriAdi", "Hayvan Kategorisi");
         SutunEkle("BirimFiyat", "Kg Fiyatı", "{0:n2} TL");
         SutunEkle("Stok", "Stok", "{0:n2} kg");
 
-        _lkpHayvanTuru.Name = "lkpHayvanTuru";
-        _lkpHayvanTuru.Properties.DisplayMember = "Ad";
-        _lkpHayvanTuru.Properties.ValueMember = "Id";
-        _lkpHayvanTuru.Properties.NullText = "Tüm yemler";
-        _lkpHayvanTuru.Properties.ShowHeader = false;
-        _lkpHayvanTuru.Properties.ShowFooter = false;
-        _lkpHayvanTuru.Properties.Columns.Add(new LookUpColumnInfo("Ad", "Hayvan Türü"));
-        _lkpHayvanTuru.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Clear) { ToolTip = "Filtreyi kaldır" });
-        _lkpHayvanTuru.ButtonClick += (_, e) =>
+        _cmbKategori.Name = "cmbKategori";
+        _cmbKategori.Properties.Items.AddEnum(typeof(HayvanKategorisi));
+        _cmbKategori.Properties.NullText = "Tüm yemler";
+        _cmbKategori.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Clear) { ToolTip = "Filtreyi kaldır" });
+        _cmbKategori.ButtonClick += (_, e) =>
         {
             if (e.Button.Kind == ButtonPredefines.Clear)
-                _lkpHayvanTuru.EditValue = null;
+                _cmbKategori.EditValue = null;
         };
-        _lkpHayvanTuru.EditValueChanged += (_, _) =>
-        {
-            if (!_filtreGuncelleniyor)
-                Yenile();
-        };
-        UstPaneleEkle("Hayvan türü:", _lkpHayvanTuru);
+        _cmbKategori.EditValueChanged += (_, _) => Yenile();
+        UstPaneleEkle("Hayvan kategorisi:", _cmbKategori);
     }
 
-    /// <summary>Seçili tür; yeni yem eklenirken forma varsayılan olarak verilir.</summary>
-    private int? SeciliTurId => _lkpHayvanTuru.EditValue as int?;
+    private HayvanKategorisi? SeciliKategori => _cmbKategori.EditValue as HayvanKategorisi?;
 
-    protected override IReadOnlyList<BaseEntity> VerileriGetir()
-    {
-        TurListesiniGuncelle();
-        return SeciliTurId is int turId ? _servis.TureUygunlar(turId) : _servis.Listele();
-    }
+    protected override IReadOnlyList<BaseEntity> VerileriGetir() =>
+        SeciliKategori is HayvanKategorisi k ? _servis.KategoriyeUygunlar(k) : _servis.Listele();
 
-    /// <summary>
-    /// Başka sekmede yeni tür eklenmiş olabilir; her yenilemede tür listesi tazelenir.
-    /// Seçili tür silinmişse filtre kaldırılır.
-    /// </summary>
-    private void TurListesiniGuncelle()
-    {
-        List<HayvanTuru> turler = new HayvanTuruServisi().Listele();
-        _filtreGuncelleniyor = true;
-        try
-        {
-            _lkpHayvanTuru.Properties.DataSource = turler;
-            if (SeciliTurId is int turId && !turler.Any(t => t.Id == turId))
-                _lkpHayvanTuru.EditValue = null;
-        }
-        finally
-        {
-            _filtreGuncelleniyor = false;
-        }
-    }
-
+    /// <summary>Filtre seçiliyken "Yeni": yem formunda o kategori önceden seçili gelir.</summary>
     protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) =>
-        new YemDuzenleForm(kayitId, kayitId is null ? SeciliTurId : null);
+        new YemDuzenleForm(kayitId, kayitId is null ? SeciliKategori : null);
 
     protected override void KaydiSil(int id) => _servis.Sil(id);
 }

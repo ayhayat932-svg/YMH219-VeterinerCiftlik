@@ -169,11 +169,6 @@ public static class CiftlikBaglami
     }
 
     /// <summary>Enum'un ekrandaki Türkçe adını ([Display]) verir.</summary>
-    private static string Enum<T>(T deger) where T : struct, System.Enum
-    {
-        var alan = typeof(T).GetField(deger.ToString());
-        var display = alan?.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.DisplayAttribute), false)
-            .OfType<System.ComponentModel.DataAnnotations.DisplayAttribute>().FirstOrDefault();
-        return display?.Name ?? deger.ToString();
-    }
+    private static string Enum<T>(T deger) where T : struct, System.Enum =>
+        VeterinerCiftlik.Entities.Enums.EnumUzantilari.GorunenAd(deger);
 }

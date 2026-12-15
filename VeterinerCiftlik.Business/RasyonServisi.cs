@@ -1,5 +1,6 @@
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -56,14 +57,15 @@ public class RasyonServisi : BaseServis<Rasyon>
             throw new IsKuraliException(
                 $"{yemler.Getir(tekrarlanan.Key)!.Ad} rasyonda birden fazla kez var. Miktarları tek satırda birleştirin.");
 
-        // Türe özel yemler tek bir türe ait olmalı: tavuk yemi ile at peleti aynı rasyonda olursa
+        // Özel yemler tek bir kategoriye ait olmalı: kanatlı yemi ile at peleti aynı rasyonda olursa
         // bu rasyon hiçbir gruba atanamaz.
-        var turler = yeni.Detaylar.Select(d => yemler.Getir(d.YemId)!).Where(y => y.HayvanTuruId is not null)
-            .GroupBy(y => y.HayvanTuruId!.Value).ToList();
-        if (turler.Count > 1)
+        var kategoriler = yeni.Detaylar.Select(d => yemler.Getir(d.YemId)!).Where(y => y.Kategori is not null)
+            .GroupBy(y => y.Kategori!.Value).ToList();
+        if (kategoriler.Count > 1)
             throw new IsKuraliException(
-                $"Rasyonda farklı türlere özel yemler var ({string.Join(", ", turler.Select(t => t.First().Ad))}). " +
-                "Bir rasyon tek bir türe ait özel yemler ve ortak yemlerden oluşmalı.");
+                $"Rasyonda farklı hayvan kategorilerine özel yemler var " +
+                $"({string.Join(", ", kategoriler.Select(k => $"{k.First().Ad}: {k.Key.GorunenAd()}"))}). " +
+                "Bir rasyon tek bir kategoriye özel yemler ve ortak yemlerden oluşmalı.");
 
         // Gruba atanmış rasyon, o grubun türüne uymayan yemle değiştirilemez.
         if (eski is not null)
@@ -76,11 +78,17 @@ public class RasyonServisi : BaseServis<Rasyon>
     }
 
     /// <summary>
-    /// Verilen türdeki bir gruba atanabilecek rasyonlar: bütün yemleri o türe uygun olanlar.
+    /// Verilen türdeki bir gruba atanabilecek rasyonlar: bütün yemleri o türün kategorisine uygun olanlar.
     /// Grup formundaki rasyon listesi bunu kullanır.
     /// </summary>
-    public List<Rasyon> TureUygunlar(int hayvanTuruId) =>
-        Listele().Where(r => r.Detaylar.All(d => d.Yem.TureUygunMu(hayvanTuruId))).ToList();
+    public List<Rasyon> TureUygunlar(int hayvanTuruId)
+    {
+        HayvanKategorisi kategori;
+        using (var isBirimi = new IsBirimi())
+            kategori = YemServisi.TurunKategorisi(isBirimi, hayvanTuruId);
+
+        return Listele().Where(r => r.Detaylar.All(d => d.Yem.KategoriyeUygunMu(kategori))).ToList();
+    }
 
     /// <summary>Eski satırlar silinir, ekrandaki satırlar yeniden yazılır.</summary>
     private protected override void GuncellemedenOnce(IIsBirimi isBirimi, Rasyon yeni, Rasyon kayitli)

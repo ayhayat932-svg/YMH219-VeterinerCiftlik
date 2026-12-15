@@ -8,27 +8,26 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
 {
     private readonly YemServisi _servis = new();
 
-    /// <summary>Yeni yemde önceden seçili gelecek hayvan türü (yem listesindeki filtre).</summary>
-    private readonly int? _varsayilanHayvanTuruId;
+    /// <summary>Yeni yemde önceden seçili gelecek kategori (yem listesindeki filtre).</summary>
+    private readonly HayvanKategorisi? _varsayilanKategori;
 
     public YemDuzenleForm() : this(null) { }
 
-    public YemDuzenleForm(int? kayitId, int? varsayilanHayvanTuruId = null) : base(kayitId)
+    public YemDuzenleForm(int? kayitId, HayvanKategorisi? varsayilanKategori = null) : base(kayitId)
     {
         InitializeComponent();
         cmbTur.Properties.Items.AddEnum(typeof(YemTuru));
-        _varsayilanHayvanTuruId = varsayilanHayvanTuruId;
+        cmbKategori.Properties.Items.AddEnum(typeof(HayvanKategorisi));
+        _varsayilanKategori = varsayilanKategori;
     }
 
     protected override void FormuHazirla()
     {
-        lkpHayvanTuru.Properties.DataSource = new HayvanTuruServisi().Listele();
-
         if (KayitId is not int id)
         {
             Text = "Yeni Yem";
             cmbTur.EditValue = YemTuru.Kaba;
-            lkpHayvanTuru.EditValue = _varsayilanHayvanTuruId; // Kullanıcı temizleyip ortak yem yapabilir.
+            cmbKategori.EditValue = _varsayilanKategori; // Kullanıcı temizleyip ortak yem yapabilir.
             return;
         }
 
@@ -36,7 +35,7 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
         Text = $"Yem Düzenle - {yem.Ad}";
         txtAd.Text = yem.Ad;
         cmbTur.EditValue = yem.Tur;
-        lkpHayvanTuru.EditValue = yem.HayvanTuruId;
+        cmbKategori.EditValue = yem.Kategori;
         spnBirimFiyat.Value = yem.BirimFiyat;
         spnStok.Value = yem.Stok;
     }
@@ -46,7 +45,7 @@ public partial class YemDuzenleForm : DuzenlemeFormTemel
         var yem = new Yem { Id = KayitId ?? 0 };
         Aktar(txtAd, () => yem.Ad = txtAd.Text);
         Aktar(cmbTur, () => yem.Tur = (YemTuru)cmbTur.EditValue);
-        Aktar(lkpHayvanTuru, () => yem.HayvanTuruId = lkpHayvanTuru.EditValue as int?); // Boş = tüm türler.
+        Aktar(cmbKategori, () => yem.Kategori = cmbKategori.EditValue as HayvanKategorisi?); // Boş = ortak yem.
         Aktar(spnBirimFiyat, () => yem.BirimFiyat = spnBirimFiyat.Value);
         Aktar(spnStok, () => yem.Stok = spnStok.Value);
         return yem;

@@ -39,7 +39,7 @@ public partial class RasyonDuzenleForm : DuzenlemeFormTemel
         _yemSecici.ValueMember = "Id";
         _yemSecici.NullText = "Yem seçin";
         _yemSecici.Columns.Add(new LookUpColumnInfo("Ad", "Yem"));
-        _yemSecici.Columns.Add(new LookUpColumnInfo("HayvanTuruAdi", "Hayvan Türü")); // Rasyon tek bir türe ait olmalı.
+        _yemSecici.Columns.Add(new LookUpColumnInfo("KategoriAdi", "Hayvan Kategorisi")); // Rasyon tek bir kategoriye ait olmalı.
         _yemSecici.Columns.Add(new LookUpColumnInfo("BirimFiyat", "Kg Fiyatı") { FormatString = "n2" });
         grdSatirlar.RepositoryItems.Add(_yemSecici);
 

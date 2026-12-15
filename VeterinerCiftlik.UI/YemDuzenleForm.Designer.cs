@@ -13,13 +13,13 @@ namespace VeterinerCiftlik.UI
             layoutControl = new DevExpress.XtraLayout.LayoutControl();
             txtAd = new DevExpress.XtraEditors.TextEdit();
             cmbTur = new DevExpress.XtraEditors.ImageComboBoxEdit();
-            lkpHayvanTuru = new DevExpress.XtraEditors.LookUpEdit();
+            cmbKategori = new DevExpress.XtraEditors.ImageComboBoxEdit();
             spnBirimFiyat = new DevExpress.XtraEditors.SpinEdit();
             spnStok = new DevExpress.XtraEditors.SpinEdit();
             layoutRoot = new DevExpress.XtraLayout.LayoutControlGroup();
             itemAd = new DevExpress.XtraLayout.LayoutControlItem();
             itemTur = new DevExpress.XtraLayout.LayoutControlItem();
-            itemHayvanTuru = new DevExpress.XtraLayout.LayoutControlItem();
+            itemKategori = new DevExpress.XtraLayout.LayoutControlItem();
             itemBirimFiyat = new DevExpress.XtraLayout.LayoutControlItem();
             itemStok = new DevExpress.XtraLayout.LayoutControlItem();
             boslukAlt = new DevExpress.XtraLayout.EmptySpaceItem();
@@ -27,13 +27,13 @@ namespace VeterinerCiftlik.UI
             layoutControl.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtAd.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)cmbTur.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)lkpHayvanTuru.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)cmbKategori.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)spnBirimFiyat.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)spnStok.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemAd).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemTur).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)itemHayvanTuru).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)itemKategori).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemBirimFiyat).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemStok).BeginInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).BeginInit();
@@ -44,7 +44,7 @@ namespace VeterinerCiftlik.UI
             layoutControl.AllowCustomization = false;
             layoutControl.Controls.Add(txtAd);
             layoutControl.Controls.Add(cmbTur);
-            layoutControl.Controls.Add(lkpHayvanTuru);
+            layoutControl.Controls.Add(cmbKategori);
             layoutControl.Controls.Add(spnBirimFiyat);
             layoutControl.Controls.Add(spnStok);
             layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -72,19 +72,16 @@ namespace VeterinerCiftlik.UI
             cmbTur.StyleController = layoutControl;
             cmbTur.TabIndex = 1;
             // 
-            // lkpHayvanTuru
+            // cmbKategori
             // 
-            lkpHayvanTuru.Location = new System.Drawing.Point(120, 84);
-            lkpHayvanTuru.Name = "lkpHayvanTuru";
-            lkpHayvanTuru.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Clear) });
-            lkpHayvanTuru.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Ad", "Tür"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Kategori", "Kategori") });
-            lkpHayvanTuru.Properties.DisplayMember = "Ad";
-            lkpHayvanTuru.Properties.NullText = "Tüm türler (ortak yem)";
-            lkpHayvanTuru.Properties.ValueMember = "Id";
-            lkpHayvanTuru.Size = new System.Drawing.Size(328, 28);
-            lkpHayvanTuru.StyleController = layoutControl;
-            lkpHayvanTuru.TabIndex = 2;
-            lkpHayvanTuru.ButtonClick += Lookup_ButtonClick;
+            cmbKategori.Location = new System.Drawing.Point(120, 84);
+            cmbKategori.Name = "cmbKategori";
+            cmbKategori.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Clear) });
+            cmbKategori.Properties.NullText = "Tüm hayvanlar (ortak yem)";
+            cmbKategori.Size = new System.Drawing.Size(328, 28);
+            cmbKategori.StyleController = layoutControl;
+            cmbKategori.TabIndex = 2;
+            cmbKategori.ButtonClick += Lookup_ButtonClick;
             // 
             // spnBirimFiyat
             // 
@@ -116,7 +113,7 @@ namespace VeterinerCiftlik.UI
             // 
             layoutRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             layoutRoot.GroupBordersVisible = false;
-            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemAd, itemTur, itemHayvanTuru, itemBirimFiyat, itemStok, boslukAlt });
+            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemAd, itemTur, itemKategori, itemBirimFiyat, itemStok, boslukAlt });
             layoutRoot.Name = "layoutRoot";
             layoutRoot.Size = new System.Drawing.Size(460, 210);
             layoutRoot.TextVisible = false;
@@ -137,13 +134,13 @@ namespace VeterinerCiftlik.UI
             itemTur.Size = new System.Drawing.Size(440, 36);
             itemTur.Text = "Yem Türü *";
             // 
-            // itemHayvanTuru
+            // itemKategori
             // 
-            itemHayvanTuru.Control = lkpHayvanTuru;
-            itemHayvanTuru.Location = new System.Drawing.Point(0, 72);
-            itemHayvanTuru.Name = "itemHayvanTuru";
-            itemHayvanTuru.Size = new System.Drawing.Size(440, 36);
-            itemHayvanTuru.Text = "Hayvan Türü";
+            itemKategori.Control = cmbKategori;
+            itemKategori.Location = new System.Drawing.Point(0, 72);
+            itemKategori.Name = "itemKategori";
+            itemKategori.Size = new System.Drawing.Size(440, 36);
+            itemKategori.Text = "Hayvan Kategorisi";
             // 
             // itemBirimFiyat
             // 
@@ -179,13 +176,13 @@ namespace VeterinerCiftlik.UI
             layoutControl.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)txtAd.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)cmbTur.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)lkpHayvanTuru.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)cmbKategori.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)spnBirimFiyat.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)spnStok.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemAd).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemTur).EndInit();
-            ((System.ComponentModel.ISupportInitialize)itemHayvanTuru).EndInit();
+            ((System.ComponentModel.ISupportInitialize)itemKategori).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemBirimFiyat).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemStok).EndInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).EndInit();
@@ -198,12 +195,12 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraLayout.LayoutControlGroup layoutRoot;
         private DevExpress.XtraEditors.TextEdit txtAd;
         private DevExpress.XtraEditors.ImageComboBoxEdit cmbTur;
-        private DevExpress.XtraEditors.LookUpEdit lkpHayvanTuru;
+        private DevExpress.XtraEditors.ImageComboBoxEdit cmbKategori;
         private DevExpress.XtraEditors.SpinEdit spnBirimFiyat;
         private DevExpress.XtraEditors.SpinEdit spnStok;
         private DevExpress.XtraLayout.LayoutControlItem itemAd;
         private DevExpress.XtraLayout.LayoutControlItem itemTur;
-        private DevExpress.XtraLayout.LayoutControlItem itemHayvanTuru;
+        private DevExpress.XtraLayout.LayoutControlItem itemKategori;
         private DevExpress.XtraLayout.LayoutControlItem itemBirimFiyat;
         private DevExpress.XtraLayout.LayoutControlItem itemStok;
         private DevExpress.XtraLayout.EmptySpaceItem boslukAlt;

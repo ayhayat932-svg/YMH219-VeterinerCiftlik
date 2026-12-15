@@ -86,7 +86,7 @@ namespace VeterinerCiftlik.UI
             lkpYem.Location = new System.Drawing.Point(120, 84);
             lkpYem.Name = "lkpYem";
             lkpYem.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            lkpYem.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Ad", "Yem"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("HayvanTuruAdi", "Hayvan Türü"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Stok", "Stok (kg)") });
+            lkpYem.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Ad", "Yem"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("KategoriAdi", "Hayvan Kategorisi"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Stok", "Stok (kg)") });
             lkpYem.Properties.DisplayMember = "Ad";
             lkpYem.Properties.NullText = "Seçiniz";
             lkpYem.Properties.ValueMember = "Id";

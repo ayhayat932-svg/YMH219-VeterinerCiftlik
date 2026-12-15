@@ -97,6 +97,6 @@ public partial class DuzenlemeFormTemel : XtraForm
     protected void Lookup_ButtonClick(object sender, ButtonPressedEventArgs e)
     {
         if (e.Button.Kind == ButtonPredefines.Clear)
-            ((LookUpEdit)sender).EditValue = null;
+            ((BaseEdit)sender).EditValue = null; // LookUpEdit ya da boş bırakılabilen ImageComboBoxEdit.
     }
 }

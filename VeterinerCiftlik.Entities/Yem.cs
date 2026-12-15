@@ -32,21 +32,22 @@ public class Yem : BaseEntity
     }
 
     /// <summary>
-    /// Yemin hangi hayvan türü için olduğu. Null ise tüm türlere verilebilir (saman, yonca, mısır gibi ortak yemler).
-    /// Örn. etlik piliç yemi sadece tavuğa, at peleti sadece ata verilir.
+    /// Yemin hangi hayvan kategorisi için olduğu. Null ise bütün hayvanlara verilebilir (saman, yonca, mısır gibi ortak yemler).
+    /// Örn. etlik piliç yemi sadece kanatlılara (tavuk, ördek...), at peleti sadece tek tırnaklılara verilir.
+    /// Türe değil kategoriye bağlanır: çiftlikte beslenen hayvan grupları bellidir ve
+    /// yeni bir kanatlı türü (ör. hindi) eklendiğinde kanatlı yemleri ona da kendiliğinden uygun olur.
     /// </summary>
-    public int? HayvanTuruId { get; set; }
-    public HayvanTuru? HayvanTuru { get; set; }
+    public HayvanKategorisi? Kategori { get; set; }
 
     public ICollection<RasyonDetay> RasyonDetaylari { get; set; } = new List<RasyonDetay>();
     public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
 
-    /// <summary>Listelerde gösterilen tür adı; türe özel değilse "Tüm türler". (HayvanTuru yüklenmişse doğrudur.)</summary>
+    /// <summary>Listelerde gösterilen kategori adı; ortak yemse "Tüm hayvanlar".</summary>
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-    public string HayvanTuruAdi => HayvanTuruId is null ? "Tüm türler" : HayvanTuru?.Ad ?? "";
+    public string KategoriAdi => Kategori is HayvanKategorisi k ? k.GorunenAd() : "Tüm hayvanlar";
 
-    /// <summary>Bu yem verilen türdeki hayvanlara verilebilir mi? (Türe özel değilse her türe verilir.)</summary>
-    public bool TureUygunMu(int hayvanTuruId) => HayvanTuruId is null || HayvanTuruId == hayvanTuruId;
+    /// <summary>Bu yem verilen kategorideki hayvanlara verilebilir mi? (Ortak yem her kategoriye verilir.)</summary>
+    public bool KategoriyeUygunMu(HayvanKategorisi kategori) => Kategori is null || Kategori == kategori;
 
     public override string ToString() => Ad;
 }
