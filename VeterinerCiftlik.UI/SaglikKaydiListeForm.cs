@@ -16,7 +16,6 @@ public class SaglikKaydiListeForm : HayvanSecimliListeFormTemel
         Text = "Sağlık Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
         SutunEkle("Grup.Ad", "Grup");
-        SutunEkle("Belirti", "Belirti");
         SutunEkle("Teshis", "Teşhis");
         SutunEkle("Tedavi", "Tedavi");
         SutunEkle("Not", "Not");

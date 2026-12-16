@@ -4,8 +4,7 @@ namespace VeterinerCiftlik.Entities;
 public class SaglikKaydi : BaseEntity
 {
     private DateTime _tarih = DateTime.Today;
-    private string _belirti = string.Empty;
-    private string? _teshis;
+    private string _teshis = string.Empty;
     private string? _tedavi;
     private string? _not;
 
@@ -30,18 +29,11 @@ public class SaglikKaydi : BaseEntity
     public int? GrupId { get; set; }
     public Grup? Grup { get; set; }
 
-    /// <summary>Gözlenen şikâyet (iştahsızlık, topallık...). Zorunlu.</summary>
-    public string Belirti
-    {
-        get => _belirti;
-        set => _belirti = ZorunluMetin(value, "Belirti", 500);
-    }
-
-    /// <summary>Teşhis muayene sonrası konulabilir; ilk kayıtta boş olabilir.</summary>
-    public string? Teshis
+    /// <summary>Veterinerin koyduğu teşhis. Zorunlu.</summary>
+    public string Teshis
     {
         get => _teshis;
-        set => _teshis = IstegeBagliMetin(value, "Teşhis");
+        set => _teshis = ZorunluMetin(value, "Teşhis", 500);
     }
 
     public string? Tedavi

@@ -78,7 +78,7 @@ public class VeterinerCiftlikContext : DbContext
         modelBuilder.Entity<Rasyon>().Property(x => x.Ad).HasMaxLength(50);
         modelBuilder.Entity<Rasyon>().Property(x => x.Aciklama).HasMaxLength(500);
         modelBuilder.Entity<AsiKaydi>().Property(x => x.AsiAdi).HasMaxLength(100);
-        modelBuilder.Entity<SaglikKaydi>().Property(x => x.Belirti).HasMaxLength(500);
+        modelBuilder.Entity<SaglikKaydi>().Property(x => x.Teshis).HasMaxLength(500);
         modelBuilder.Entity<Uyari>().Property(x => x.Mesaj).HasMaxLength(500);
         modelBuilder.Entity<Tohumlama>().Property(x => x.BogaSperma).HasMaxLength(100);
         modelBuilder.Entity<Tohumlama>().Property(x => x.Tohumlayan).HasMaxLength(100);

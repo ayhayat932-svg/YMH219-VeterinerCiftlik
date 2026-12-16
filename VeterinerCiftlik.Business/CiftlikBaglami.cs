@@ -127,8 +127,8 @@ public static class CiftlikBaglami
         if (saglik.Count == 0)
             m.AppendLine("Kayıt yok.");
         foreach (SaglikKaydi s in saglik.OrderByDescending(s => s.Tarih).Take(30))
-            m.AppendLine($"- {s.Tarih:dd.MM} {s.Hayvan.KupeNo}: belirti: {s.Belirti}" +
-                         (s.Teshis is null ? "" : $"; teşhis: {s.Teshis}") + (s.Tedavi is null ? "" : $"; tedavi: {s.Tedavi}"));
+            m.AppendLine($"- {s.Tarih:dd.MM} {s.Hayvan.KupeNo}: teşhis: {s.Teshis}" +
+                         (s.Tedavi is null ? "" : $"; tedavi: {s.Tedavi}"));
         m.AppendLine();
 
         // ---- Aşılar ve uyarılar ----
@@ -166,7 +166,7 @@ public static class CiftlikBaglami
 
         var saglik = isBirimi.Repo<SaglikKaydi>().Listele(s => s.HayvanId == id).OrderBy(s => s.Tarih).ToList();
         m.AppendLine("Sağlık: " + (saglik.Count == 0 ? "kayıt yok" : string.Join("; ", saglik.Select(s =>
-            $"{s.Tarih:dd.MM.yy} {s.Belirti}" + (s.Teshis is null ? "" : $" / teşhis: {s.Teshis}") + (s.Tedavi is null ? "" : $" / tedavi: {s.Tedavi}")))));
+            $"{s.Tarih:dd.MM.yy} teşhis: {s.Teshis}" + (s.Tedavi is null ? "" : $" / tedavi: {s.Tedavi}")))));
 
         var asilar = isBirimi.Repo<AsiKaydi>().Listele(a => a.HayvanId == id).OrderBy(a => a.Tarih).ToList();
         m.AppendLine("Aşılar: " + (asilar.Count == 0 ? "kayıt yok" : string.Join("; ", asilar.Select(a =>

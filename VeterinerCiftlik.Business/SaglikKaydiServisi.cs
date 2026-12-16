@@ -41,7 +41,7 @@ public class SaglikKaydiServisi : BaseServis<SaglikKaydi>
 
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
-    // Belirti zorunluluğu ve uzunluklar entity'de denetlenir; burada hayvan, tarih ve grup kuralları.
+    // Teşhis zorunluluğu ve uzunluklar entity'de denetlenir; burada hayvan, tarih ve grup kuralları.
     private protected override void KurallariDenetle(IIsBirimi isBirimi, SaglikKaydi yeni, SaglikKaydi? eski)
     {
         Hayvan hayvan = HayvanKaydiKurallari.Denetle(isBirimi, yeni.HayvanId, yeni.Tarih, eski?.HayvanId);
@@ -60,7 +60,6 @@ public class SaglikKaydiServisi : BaseServis<SaglikKaydi>
         kayitli.HayvanId = yeni.HayvanId;
         kayitli.GrupId = yeni.GrupId;
         kayitli.Tarih = yeni.Tarih;
-        kayitli.Belirti = yeni.Belirti;
         kayitli.Teshis = yeni.Teshis;
         kayitli.Tedavi = yeni.Tedavi;
         kayitli.Not = yeni.Not;

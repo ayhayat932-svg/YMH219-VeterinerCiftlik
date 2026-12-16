@@ -4,7 +4,7 @@ using VeterinerCiftlik.Entities;
 namespace VeterinerCiftlik.UI;
 
 /// <summary>
-/// Sağlık kaydı: tarih, grup, belirti, teşhis, tedavi ve not. Hayvan, sağlık ekranında (kategori → küpe no / kümes / ad)
+/// Sağlık kaydı: tarih, grup, teşhis, tedavi ve not. Hayvan, sağlık ekranında (kategori → küpe no / kümes / ad)
 /// önceden seçilmiştir; formun başlığında görünür. Grup bilgi amaçlıdır: hayvanın o tarihte bulunduğu grup
 /// önerilir, kullanıcı aynı türün başka bir grubunu seçebilir ya da boş bırakabilir.
 /// </summary>
@@ -41,7 +41,7 @@ public partial class SaglikKaydiDuzenleForm : DuzenlemeFormTemel
         {
             Text = "Yeni Sağlık Kaydı" + kimlik;
             dtTarih.EditValue = DateTime.Today; // Olay, o günkü grubu önerir.
-            ActiveControl = memBelirti; // Tarih bugün gelir; doğrudan belirti yazılsın.
+            ActiveControl = memTeshis; // Tarih bugün gelir; doğrudan teşhis yazılsın.
             return;
         }
 
@@ -49,7 +49,6 @@ public partial class SaglikKaydiDuzenleForm : DuzenlemeFormTemel
         dtTarih.EditValue = kayit.Tarih;
         lkpGrup.EditValue = kayit.GrupId; // Kayıtlı grup korunur (öneri ile ezilmez).
         _onerilenGrupId = kayit.GrupId;
-        memBelirti.Text = kayit.Belirti;
         memTeshis.Text = kayit.Teshis;
         memTedavi.Text = kayit.Tedavi;
         memNot.Text = kayit.Not;
@@ -64,7 +63,6 @@ public partial class SaglikKaydiDuzenleForm : DuzenlemeFormTemel
             GrupId = lkpGrup.EditValue as int?
         };
         Aktar(dtTarih, () => kayit.Tarih = dtTarih.EditValue as DateTime? ?? throw new ArgumentException("Tarih boş bırakılamaz."));
-        Aktar(memBelirti, () => kayit.Belirti = memBelirti.Text);
         Aktar(memTeshis, () => kayit.Teshis = memTeshis.Text);
         Aktar(memTedavi, () => kayit.Tedavi = memTedavi.Text);
         Aktar(memNot, () => kayit.Not = memNot.Text);
