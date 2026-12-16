@@ -5,7 +5,7 @@ using VeterinerCiftlik.Entities.Enums;
 namespace VeterinerCiftlik.UI;
 
 /// <summary>
-/// Aşı kaydı: aşı adı, tarih ve sonraki doz. Hayvan, aşı ekranında (kategori → küpe no / kümes / ad)
+/// Aşı kaydı: aşı adı ve tarih. Hayvan, aşı ekranında (kategori → küpe no / kümes / ad)
 /// önceden seçilmiştir; formun başlığında görünür. Kümeste aşı adı yerine "Verilen İlaç" sorulur.
 /// </summary>
 public partial class AsiKaydiDuzenleForm : DuzenlemeFormTemel
@@ -56,7 +56,6 @@ public partial class AsiKaydiDuzenleForm : DuzenlemeFormTemel
         Text = $"{ne} Kaydı Düzenle{kimlik}";
         cmbAsiAdi.Text = kayit.AsiAdi;
         dtTarih.EditValue = kayit.Tarih;
-        dtSonrakiAsiTarihi.EditValue = kayit.SonrakiAsiTarihi;
     }
 
     protected override BaseEntity FormdanOku()
@@ -70,7 +69,6 @@ public partial class AsiKaydiDuzenleForm : DuzenlemeFormTemel
             ? throw new ArgumentException($"{_asiEtiketi} boş bırakılamaz.")
             : cmbAsiAdi.Text);
         Aktar(dtTarih, () => kayit.Tarih = dtTarih.EditValue as DateTime? ?? throw new ArgumentException("Tarih boş bırakılamaz."));
-        Aktar(dtSonrakiAsiTarihi, () => kayit.SonrakiAsiTarihi = dtSonrakiAsiTarihi.EditValue as DateTime?);
         return kayit;
     }
 

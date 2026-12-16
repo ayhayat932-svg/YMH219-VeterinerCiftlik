@@ -40,10 +40,6 @@ public static class UyariEsikleri
     /// <summary>İki tartım arası bundan kısaysa artış hesabı güvenilir sayılmaz (tartım hatası etkisi büyük).</summary>
     public const int VerimEnAzGun = 7;
 
-    // ---- Aşı ----
-
-    /// <summary>Bu kadar günden fazla geciken aşı "Yüksek" önemdedir.</summary>
-    public const int AsiGecikmesiYuksekGun = 7;
 
     // ---- Yemleme ----
 

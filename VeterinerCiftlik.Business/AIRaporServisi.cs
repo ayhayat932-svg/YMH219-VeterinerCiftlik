@@ -47,7 +47,7 @@ public class AIRaporServisi
             Sürünün son haftasını değerlendiren bir rapor yaz. Bölümler (başlıkları BÜYÜK HARFLE yaz):
             GENEL DURUM: Sürünün kısa özeti (hayvan sayıları, gruplar).
             BESİ PERFORMANSI: Ortalama günlük artış ve yem dönüşüm oranı; en iyi ve en kötü giden hayvanlar ve olası nedenleri.
-            SAĞLIK VE AŞI: Sağlık kayıtları, geciken / yaklaşan aşılar.
+            SAĞLIK VE AŞI: Sağlık kayıtları ve yapılan aşılar.
             YEMLEME VE STOK: Yemleme düzeni, eksik kayıtlar, yemin kaç gün yeteceği.
             ÖNCELİKLİ YAPILACAKLAR: Önem sırasına göre 3-6 madde.
             Verilerde olmayan konuda "kayıt yok" de, tahmin yürütme. Kesin teşhis koyma.

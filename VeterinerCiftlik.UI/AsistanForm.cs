@@ -52,7 +52,7 @@ public partial class AsistanForm : XtraForm
 
             if (metin.Length == 0)
                 metin.Append("Örnek sorular:\r\n- Bu hafta kilo alımı en düşük hayvanlar hangileri, olası nedenleri neler?\r\n" +
-                             "- TR-1001'in son tartımlarını değerlendirir misin?\r\n- Aşısı geciken hayvanlar için ne yapmalıyım?");
+                             "- TR-1001'in son tartımlarını değerlendirir misin?\r\n- Son bir ayda hangi hayvanlar hastalandı?");
 
             memGecmis.Text = metin.ToString();
             memGecmis.SelectionStart = memGecmis.Text.Length; // En alta kaydır.

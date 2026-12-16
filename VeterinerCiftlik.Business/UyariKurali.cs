@@ -43,8 +43,6 @@ internal sealed class UyariVerisi
     public required ILookup<int, Tartim> Tartimlar { get; init; }
     public required ILookup<int, SutKaydi> SutKayitlari { get; init; }
 
-    /// <summary>Aşı kayıtları; sonraki doz durumu (KalanGun) hesaplanmış olarak.</summary>
-    public required List<AsiKaydi> Asilar { get; init; }
 
     /// <summary>Gruplar (rasyonun satırlarıyla).</summary>
     public required List<Grup> Gruplar { get; init; }

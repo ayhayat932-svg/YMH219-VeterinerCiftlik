@@ -30,8 +30,8 @@ public static class CiftlikBaglami
         var sutler = isBirimi.Repo<SutKaydi>().Listele(s => s.Tarih >= bugun.AddDays(-14), s => s.Laktasyon).ToLookup(s => s.HayvanId);
         var yemlemeler = isBirimi.Repo<YemlemeKaydi>().Listele(y => y.Tarih >= bugun.AddDays(-14), y => y.Yem).ToLookup(y => y.GrupId);
         List<SaglikKaydi> saglik = isBirimi.Repo<SaglikKaydi>().Listele(s => s.Tarih >= bugun.AddDays(-60), s => s.Hayvan);
+        List<AsiKaydi> asilar = isBirimi.Repo<AsiKaydi>().Listele(a => a.Tarih >= bugun.AddDays(-60), a => a.Hayvan);
         List<Uyari> uyarilar = isBirimi.Repo<Uyari>().Listele(u => !u.OkunduMu, u => u.Hayvan);
-        List<AsiKaydi> takipAsilari = new AsiKaydiServisi().TakipGerekenler();
 
         m.AppendLine($"Bugünün tarihi: {bugun.ToString("dd MMMM yyyy, dddd", Tr)}");
         m.AppendLine();
@@ -132,11 +132,11 @@ public static class CiftlikBaglami
         m.AppendLine();
 
         // ---- Aşılar ve uyarılar ----
-        m.AppendLine("## Geciken / yaklaşan aşılar");
-        if (takipAsilari.Count == 0)
-            m.AppendLine("Yok.");
-        foreach (AsiKaydi a in takipAsilari)
-            m.AppendLine($"- {a.Hayvan.KupeNo}: {a.AsiAdi}, sonraki doz {a.SonrakiAsiTarihi:dd.MM.yyyy} ({a.SonrakiDozDurumu})");
+        m.AppendLine("## Yapılan aşılar / verilen ilaçlar (son 60 gün)");
+        if (asilar.Count == 0)
+            m.AppendLine("Kayıt yok.");
+        foreach (AsiKaydi a in asilar.OrderByDescending(a => a.Tarih).Take(30))
+            m.AppendLine($"- {a.Tarih:dd.MM} {a.Hayvan.KupeNo}: {a.AsiAdi}");
         m.AppendLine();
 
         m.AppendLine("## Okunmamış sistem uyarıları (kurallarla tespit edildi)");
@@ -170,7 +170,7 @@ public static class CiftlikBaglami
 
         var asilar = isBirimi.Repo<AsiKaydi>().Listele(a => a.HayvanId == id).OrderBy(a => a.Tarih).ToList();
         m.AppendLine("Aşılar: " + (asilar.Count == 0 ? "kayıt yok" : string.Join("; ", asilar.Select(a =>
-            $"{a.Tarih:dd.MM.yy} {a.AsiAdi}" + (a.SonrakiAsiTarihi is DateTime s ? $" (sonraki {s:dd.MM.yy})" : "")))));
+            $"{a.Tarih:dd.MM.yy} {a.AsiAdi}"))));
 
         var tohumlamalar = isBirimi.Repo<Tohumlama>().Listele(t => t.HayvanId == id).OrderBy(t => t.Tarih).ToList();
         if (tohumlamalar.Count > 0)

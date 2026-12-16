@@ -33,7 +33,6 @@ public class UyariServisi
     {
         new KiloKaybiKurali(),
         new DusukVerimKurali(),
-        new AsiGecikmesiKurali(),
         new YemlemeEksikKurali(),
         new SutDususuKurali()
     };
@@ -187,7 +186,6 @@ public class UyariServisi
     private static UyariVerisi VerileriOku()
     {
         DateTime bugun = DateTime.Today;
-        List<AsiKaydi> asilar = new AsiKaydiServisi().Listele(); // Sonraki doz durumu hesaplanmış gelir.
 
         using var isBirimi = new IsBirimi();
         List<Grup> gruplar = isBirimi.Repo<Grup>().Listele(null, g => g.Rasyon);
@@ -201,7 +199,6 @@ public class UyariServisi
             Hayvanlar = isBirimi.Repo<Hayvan>().Listele(h => h.Durum == HayvanDurumu.Aktif, h => h.HayvanTuru, h => h.Grup),
             Tartimlar = isBirimi.Repo<Tartim>().Listele().ToLookup(t => t.HayvanId),
             SutKayitlari = isBirimi.Repo<SutKaydi>().Listele().ToLookup(s => s.HayvanId),
-            Asilar = asilar,
             Gruplar = gruplar,
             Yemlemeler = isBirimi.Repo<YemlemeKaydi>().Listele(y => y.Tarih >= bugun.AddDays(-30)).ToLookup(y => y.GrupId)
         };

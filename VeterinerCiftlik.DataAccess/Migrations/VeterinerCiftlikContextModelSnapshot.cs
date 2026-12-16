@@ -72,9 +72,6 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("SonrakiAsiTarihi")
-                        .HasColumnType("datetime2");
-
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
 
