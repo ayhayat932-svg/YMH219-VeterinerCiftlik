@@ -1,3 +1,4 @@
+using DevExpress.XtraLayout.Utils;
 using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
 using VeterinerCiftlik.Entities.Enums;
@@ -85,16 +86,41 @@ public partial class TartimDuzenleForm : DuzenlemeFormTemel
         itemKilo.Text = kategori?.SuruOlarakTutulurMu() == true
             ? "Ortalama Ağırlık (kg / hayvan) *"
             : "Canlı Ağırlık (kg) *";
+
+        AlanlariSirayaGoreGoster();
+    }
+
+    /// <summary>
+    /// Form adım adım açılır: önce sadece kategori; kategori seçilince hayvan (küpe no / kümes / ad);
+    /// hayvan seçilince tarih ve ağırlık. Ekranda o an gereken alanlar görünür.
+    /// </summary>
+    private void AlanlariSirayaGoreGoster()
+    {
+        bool kategoriVar = SeciliKategori is not null;
+        bool hayvanVar = lkpHayvan.EditValue is int;
+
+        itemHayvan.Visibility = kategoriVar ? LayoutVisibility.Always : LayoutVisibility.Never;
+        itemTarih.Visibility = hayvanVar ? LayoutVisibility.Always : LayoutVisibility.Never;
+        itemKilo.Visibility = hayvanVar ? LayoutVisibility.Always : LayoutVisibility.Never;
     }
 
     // ---- Olaylar ----
 
-    private void CmbKategori_EditValueChanged(object sender, EventArgs e) => FormuKategoriyeGoreDuzenle();
+    private void CmbKategori_EditValueChanged(object sender, EventArgs e)
+    {
+        FormuKategoriyeGoreDuzenle();
+        if (SeciliKategori is not null && lkpHayvan.EditValue is null)
+            BeginInvoke(() => lkpHayvan.Focus()); // Sıradaki adım: hayvanı seç.
+    }
 
-    /// <summary>Kategori seçilmeden hayvan seçildiyse kategori hayvandan gelir.</summary>
+    /// <summary>Kategori seçilmeden hayvan seçildiyse kategori hayvandan gelir; ardından tarih ve ağırlık açılır.</summary>
     private void LkpHayvan_EditValueChanged(object sender, EventArgs e)
     {
         if (lkpHayvan.GetSelectedDataRow() is Hayvan hayvan && !Equals(cmbKategori.EditValue, hayvan.HayvanTuru.Kategori))
             cmbKategori.EditValue = hayvan.HayvanTuru.Kategori;
+
+        AlanlariSirayaGoreGoster();
+        if (lkpHayvan.EditValue is int && KayitId is null)
+            BeginInvoke(() => spnKilo.Focus()); // Tarih bugün gelir; sıradaki adım: ağırlık.
     }
 }
