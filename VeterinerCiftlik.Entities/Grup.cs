@@ -41,9 +41,12 @@ public class Grup : BaseEntity
     public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
     public ICollection<YemlemeKaydi> YemlemeKayitlari { get; set; } = new List<YemlemeKaydi>();
 
-    /// <summary>Gruptaki hayvan sayısı. Hayvanlar da yüklenmişse doğrudur (GrupServisi.Listele yükler).</summary>
+    /// <summary>
+    /// Gruptaki hayvan sayısı: kayıt sayısı değil adetlerin toplamı (500'lük bir tavuk sürüsü 500 sayılır).
+    /// Hayvanlar da yüklenmişse doğrudur (GrupServisi.Listele yükler).
+    /// </summary>
     [NotMapped]
-    public int HayvanSayisi => Hayvanlar.Count;
+    public int HayvanSayisi => Hayvanlar.Sum(h => h.Adet);
 
     public override string ToString() => Ad;
 }

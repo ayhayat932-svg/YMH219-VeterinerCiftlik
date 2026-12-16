@@ -11,9 +11,10 @@ internal static class HayvanSecimi
     /// Aktif hayvanlar listelenir. Düzenlenen eski kayıt satılmış bir hayvana aitse
     /// o hayvan da listede kalır, yoksa kutu boş görünürdü.
     /// </summary>
+    /// <param name="sadeceDisiler">Süt kaydı için: sadece dişiler, kanatlı sürüler hariç.</param>
     internal static List<Hayvan> Listele(int? mevcutHayvanId, bool sadeceDisiler = false) =>
         new HayvanServisi().Listele()
             .Where(h => (h.Durum == HayvanDurumu.Aktif || h.Id == mevcutHayvanId)
-                        && (!sadeceDisiler || h.Cinsiyet == Cinsiyet.Disi))
+                        && (!sadeceDisiler || (h.Cinsiyet == Cinsiyet.Disi && h.HayvanTuru.Kategori != HayvanKategorisi.Kanatli)))
             .ToList();
 }

@@ -38,16 +38,23 @@ public static class CiftlikBaglami
 
         // ---- Sürü özeti ----
         m.AppendLine("## Sürü özeti");
-        m.AppendLine($"Aktif hayvan: {aktifler.Count} (satılan: {hayvanlar.Count(h => h.Durum == HayvanDurumu.Satildi)}, ölen: {hayvanlar.Count(h => h.Durum == HayvanDurumu.Oldu)})");
-        foreach (var tur in aktifler.GroupBy(h => h.HayvanTuru.Ad))
-            m.AppendLine($"- {tur.Key}: {tur.Count()} ({tur.Count(h => h.Cinsiyet == Cinsiyet.Disi)} dişi, {tur.Count(h => h.Cinsiyet == Cinsiyet.Erkek)} erkek)");
+        // Sayılar adetlerin toplamıdır: kanatlılar sürü kaydı olarak tutulur (bir kayıt = adedi kadar hayvan).
+        m.AppendLine($"Aktif hayvan: {aktifler.Sum(h => h.Adet)} (satılan: {hayvanlar.Where(h => h.Durum == HayvanDurumu.Satildi).Sum(h => h.Adet)}, ölen: {hayvanlar.Where(h => h.Durum == HayvanDurumu.Oldu).Sum(h => h.Adet)})");
+        foreach (var tur in aktifler.GroupBy(h => h.HayvanTuruId))
+        {
+            HayvanTuru t = tur.First().HayvanTuru;
+            string ayrinti = t.Kategori.SuruOlarakTutulurMu()
+                ? $"{tur.Count()} sürü"
+                : $"{tur.Count(h => h.Cinsiyet == Cinsiyet.Disi)} dişi, {tur.Count(h => h.Cinsiyet == Cinsiyet.Erkek)} erkek";
+            m.AppendLine($"- {t.Ad} ({Enum(t.Kategori)}): {tur.Sum(h => h.Adet)} ({ayrinti})");
+        }
         m.AppendLine();
 
         // ---- Gruplar ----
         m.AppendLine("## Gruplar (son 14 gün yemleme)");
         foreach (Grup g in gruplar)
         {
-            int sayi = aktifler.Count(h => h.GrupId == g.Id);
+            int sayi = aktifler.Where(h => h.GrupId == g.Id).Sum(h => h.Adet);
             var yem = yemlemeler[g.Id].ToList();
             string yemOzeti = yem.Count == 0
                 ? "yemleme kaydı yok"
@@ -82,19 +89,20 @@ public static class CiftlikBaglami
             decimal? suruYdo = BesiPerformansServisi.SuruYemDonusumOrani(performans);
             m.AppendLine($"Ortalama günlük artış: {performans.Average(p => p.GunlukArtis):n3} kg/gün; sürü yem dönüşüm oranı: {(suruYdo is decimal y ? y.ToString("n2") : "hesaplanamadı")}");
             foreach (BesiPerformansSatiri p in performans.OrderBy(p => p.GunlukArtis).Take(EnFazlaHayvanSatiri))
-                m.AppendLine($"- {p.KupeNo} ({p.Grup ?? "grupsuz"}): {p.BaslangicKilo:n1} → {p.BitisKilo:n1} kg, {p.Gun} gün, {p.GunlukArtis:n3} kg/gün" +
+                m.AppendLine($"- {p.KupeNo}{(p.Adet > 1 ? $" (sürü, {p.Adet} hayvan, kilolar ortalama)" : "")} ({p.Grup ?? "grupsuz"}): {p.BaslangicKilo:n2} → {p.BitisKilo:n2} kg, {p.Gun} gün, {p.GunlukArtis:n3} kg/gün" +
                              (p.YemDonusumOrani is decimal ydo ? $", YDO {ydo:n2}" : ""));
         }
         m.AppendLine();
 
         // ---- Hayvan listesi ----
-        m.AppendLine("## Aktif hayvanlar (küpe no; tür; cinsiyet; yaş; grup; son tartım)");
+        m.AppendLine("## Aktif hayvanlar (küpe no / at adı / sürü adı; tür; cinsiyet; yaş; grup; son tartım)");
+        m.AppendLine("Kanatlılar sürü olarak kayıtlıdır: adet yazılır, kilolar hayvan başı ortalamadır.");
         foreach (Hayvan h in aktifler.OrderBy(h => h.KupeNo).Take(EnFazlaHayvanSatiri))
         {
             Tartim? son = tartimlar[h.Id].MaxBy(t => t.Tarih);
-            m.AppendLine($"- {h.KupeNo}; {h.HayvanTuru.Ad}{(h.Irk is null ? "" : " " + h.Irk)}; {Enum(h.Cinsiyet)}; " +
+            m.AppendLine($"- {h.KupeNo}{(h.Adet > 1 ? $" (sürü, {h.Adet} adet)" : "")}; {h.HayvanTuru.Ad}{(h.Irk is null ? "" : " " + h.Irk)}; {Enum(h.Cinsiyet)}; " +
                          $"{(h.YasAy is int ay ? ay + " ay" : "yaş bilinmiyor")}; {h.Grup?.Ad ?? "grupsuz"}; " +
-                         (son is null ? $"tartım yok (giriş {h.GirisKilosu:n1} kg)" : $"{son.Kilo:n1} kg ({son.Tarih:dd.MM})"));
+                         (son is null ? $"tartım yok (giriş {h.GirisKilosu:n2} kg)" : $"{son.Kilo:n2} kg ({son.Tarih:dd.MM})"));
         }
         if (aktifler.Count > EnFazlaHayvanSatiri)
             m.AppendLine($"(... ve {aktifler.Count - EnFazlaHayvanSatiri} hayvan daha)");
@@ -152,8 +160,8 @@ public static class CiftlikBaglami
         m.AppendLine();
         m.AppendLine($"## {h.KupeNo} ayrıntılı geçmiş");
         m.AppendLine($"Tür: {h.HayvanTuru.Ad}, ırk: {h.Irk ?? "-"}, cinsiyet: {Enum(h.Cinsiyet)}, doğum: {h.DogumTarihi:dd.MM.yyyy}, " +
-                     $"giriş: {h.GirisTarihi:dd.MM.yyyy} ({h.GirisKilosu:n1} kg), durum: {Enum(h.Durum)}, grup: {h.Grup?.Ad ?? "-"}");
-        m.AppendLine("Tartımlar: " + (tartimlar.Any() ? string.Join("; ", tartimlar.OrderBy(t => t.Tarih).Select(t => $"{t.Tarih:dd.MM.yy} {t.Kilo:n1} kg")) : "yok"));
+                     $"giriş: {h.GirisTarihi:dd.MM.yyyy} ({h.GirisKilosu:n2} kg), durum: {Enum(h.Durum)}, grup: {h.Grup?.Ad ?? "-"}");
+        m.AppendLine("Tartımlar: " + (tartimlar.Any() ? string.Join("; ", tartimlar.OrderBy(t => t.Tarih).Select(t => $"{t.Tarih:dd.MM.yy} {t.Kilo:n2} kg")) : "yok"));
 
         var saglik = isBirimi.Repo<SaglikKaydi>().Listele(s => s.HayvanId == id).OrderBy(s => s.Tarih).ToList();
         m.AppendLine("Sağlık: " + (saglik.Count == 0 ? "kayıt yok" : string.Join("; ", saglik.Select(s =>

@@ -33,7 +33,7 @@ public class PadokServisi : BaseServis<Padok>
 
         // Kapasite, içerideki hayvan sayısının altına düşürülemez.
         if (eski is not null)
-            KapasiteyiDenetle(yeni, isBirimi.Repo<Hayvan>().Say(h => h.Grup!.PadokId == id));
+            KapasiteyiDenetle(yeni, isBirimi.Repo<Hayvan>().Bul(h => h.Grup!.PadokId == id).Sum(h => h.Adet)); // Sürüler adediyle.
     }
 
     private protected override void Aktar(Padok yeni, Padok kayitli)

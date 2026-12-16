@@ -19,7 +19,7 @@ public class YemlemeEksikKurali : UyariKurali
     {
         foreach (Grup grup in veri.Gruplar)
         {
-            int hayvanSayisi = veri.Hayvanlar.Count(h => h.GrupId == grup.Id);
+            int hayvanSayisi = veri.Hayvanlar.Where(h => h.GrupId == grup.Id).Sum(h => h.Adet); // Sürüler adediyle.
             if (hayvanSayisi == 0)
                 continue;
 

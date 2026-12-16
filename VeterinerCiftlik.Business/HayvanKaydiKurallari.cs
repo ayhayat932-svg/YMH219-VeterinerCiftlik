@@ -21,7 +21,7 @@ internal static class HayvanKaydiKurallari
 
         if (tarih.Date < hayvan.GirisTarihi.Date)
             throw new IsKuraliException(
-                $"Tarih, {hayvan.KupeNo} küpe numaralı hayvanın çiftliğe giriş tarihinden ({hayvan.GirisTarihi:dd.MM.yyyy}) önce olamaz.");
+                $"Tarih, {hayvan.KupeNo} kaydının çiftliğe giriş tarihinden ({hayvan.GirisTarihi:dd.MM.yyyy}) önce olamaz.");
 
         return hayvan;
     }

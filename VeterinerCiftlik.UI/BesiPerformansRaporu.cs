@@ -20,12 +20,12 @@ public class BesiPerformansRaporu : XtraReport
     // Satır değerleri [Alan] ifadeleriyle BesiPerformansSatiri nesnesinden okunur.
     private static readonly Sutun[] Sutunlar =
     {
-        new("Küpe No", "[KupeNo]", 85, Sayi: false),
+        new("Hayvan / Sürü", "[KupeNo]", 85, Sayi: false),
         new("Grup", "[Grup]", 120, Sayi: false),
         new("Ölçüm Aralığı", "FormatString('{0:dd.MM.yy} - {1:dd.MM.yy}', [BaslangicTarihi], [BitisTarihi])", 125, Sayi: false),
         new("Gün", "[Gun]", 45),
-        new("Baş (kg)", "[BaslangicKilo]", 75, Bicim: "{0:n1}"),
-        new("Son (kg)", "[BitisKilo]", 75, Bicim: "{0:n1}"),
+        new("Baş (kg)", "[BaslangicKilo]", 75, Bicim: "{0:n2}"),
+        new("Son (kg)", "[BitisKilo]", 75, Bicim: "{0:n2}"),
         new("Artış (kg)", "[Artis]", 75, Bicim: "{0:n1}"),
         new("Günlük Artış", "[GunlukArtis]", 90, Bicim: "{0:n3}"),
         new("Yediği Yem (kg)", "[TuketilenYemKg]", 100, Bicim: "{0:n1}"),
@@ -141,7 +141,7 @@ public class BesiPerformansRaporu : XtraReport
         var ozelToplamlar = new Dictionary<string, (string Ifade, string Bicim)>
         {
             ["[KupeNo]"] = ("'Toplam'", ""),
-            ["[Grup]"] = ("sumCount([KupeNo])", "{0} hayvan"),
+            ["[Grup]"] = ("sumCount([KupeNo])", "{0} kayıt"),
             ["[Artis]"] = ("sumSum([Artis])", "{0:n1}"),
             ["[GunlukArtis]"] = ("sumAvg([GunlukArtis])", "Ort: {0:n3}"),
             ["[TuketilenYemKg]"] = ("sumSum([TuketilenYemKg])", "{0:n1}"),

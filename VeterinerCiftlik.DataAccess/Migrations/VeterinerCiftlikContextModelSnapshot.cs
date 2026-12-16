@@ -164,6 +164,9 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Adet")
+                        .HasColumnType("int");
+
                     b.Property<int?>("AnneId")
                         .HasColumnType("int");
 
@@ -195,8 +198,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
                     b.Property<string>("KupeNo")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");

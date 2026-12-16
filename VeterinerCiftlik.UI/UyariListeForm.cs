@@ -29,7 +29,7 @@ public partial class UyariListeForm : XtraForm
         TarihSutunuEkle("Tarih", "Tarih");
         EnumSutunuEkle<OnemDerecesi>("OnemDerecesi", "Önem");
         EnumSutunuEkle<UyariTuru>("Tur", "Tür");
-        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("Padok.Ad", "Padok");
         SutunEkle("Mesaj", "Uyarı");
         // "Okundu" sütunu yok: okunmamış uyarılar kalın yazılır (GridView_RowCellStyle).

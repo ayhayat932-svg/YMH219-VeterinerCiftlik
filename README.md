@@ -83,6 +83,7 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Padok, grup ve hayvan türü ekranları
 - [x] Yem ve rasyon ekranları, gruba rasyon atama
 - [x] Tavuk ve at desteği: yemler hayvan kategorisine (Büyükbaş, Küçükbaş, Kanatlı, Tek Tırnaklı) bağlanır, boş = ortak yem; yem ekranında kategoriye göre filtre; gruba sadece kategorisine uygun yem ve rasyon verilebilir
+- [x] Kategoriye göre hayvan kaydı: büyükbaş / küçükbaş küpe numarasıyla, at adıyla, kanatlılar sürü olarak (sürü adı + adet; kilolar hayvan başı ortalama); hayvan ekranında kategori filtresi; grup, padok ve yemleme sayıları adetle
 - [x] Besi takibi: tartım (günlük canlı ağırlık artışı), yemleme (stoktan düşme), süt kayıtları
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [x] Sağlık ve aşı takibi: sağlık kayıtları, aşı kayıtları ve sonraki doz durumu (geciken / yaklaşan)

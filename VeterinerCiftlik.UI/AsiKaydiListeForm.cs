@@ -13,7 +13,7 @@ public class AsiKaydiListeForm : ListeFormTemel
     {
         Text = "Aşı Kayıtları";
         TarihSutunuEkle("Tarih", "Aşı Tarihi");
-        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("AsiAdi", "Aşı");
         TarihSutunuEkle("SonrakiAsiTarihi", "Sonraki Doz Tarihi");
         SutunEkle("SonrakiDozDurumu", "Sonraki Doz");

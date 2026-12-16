@@ -24,8 +24,11 @@ public class SutKaydiServisi : BaseServis<SutKaydi>
     {
         Hayvan hayvan = HayvanKaydiKurallari.Denetle(isBirimi, yeni.HayvanId, yeni.Tarih, eski?.HayvanId);
 
+        if (isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId)?.Kategori == HayvanKategorisi.Kanatli)
+            throw new IsKuraliException($"{hayvan.KupeNo} kanatlı bir sürü; süt kaydı girilemez.");
+
         if (hayvan.Cinsiyet != Cinsiyet.Disi)
-            throw new IsKuraliException($"{hayvan.KupeNo} erkek; süt kaydı sadece dişi hayvanlara girilir.");
+            throw new IsKuraliException($"{hayvan.KupeNo} dişi değil; süt kaydı sadece dişi hayvanlara girilir.");
 
         if (yeni.ToplamLt == 0)
             throw new IsKuraliException("Sabah ya da akşam sütünden en az biri girilmelidir.");

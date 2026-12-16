@@ -65,7 +65,7 @@ public class GrupServisi : BaseServis<Grup>
 
         int id = yeni.Id;
         PadokServisi.KapasiteyiDenetle(padok,
-            isBirimi.Repo<Hayvan>().Say(h => h.GrupId == id || h.Grup!.PadokId == padokId));
+            isBirimi.Repo<Hayvan>().Bul(h => h.GrupId == id || h.Grup!.PadokId == padokId).Sum(h => h.Adet)); // Sürüler adediyle.
     }
 
     private protected override void Aktar(Grup yeni, Grup kayitli)

@@ -91,11 +91,16 @@ public class YemlemeServisi : BaseServis<YemlemeKaydi>
         kayitli.HayvanSayisi = yeni.HayvanSayisi;
     }
 
-    /// <summary>Grup geçmişinde o tarihi kapsayan kayıtlar: giriş ≤ tarih ve (hâlâ grupta ya da çıkış > tarih).</summary>
+    /// <summary>
+    /// Grup geçmişinde o tarihi kapsayan kayıtlar: giriş ≤ tarih ve (hâlâ grupta ya da çıkış > tarih).
+    /// Kayıt sayısı değil adetler toplanır (sürü kaydı adedi kadar hayvan sayılır).
+    /// Not: sürünün o günkü değil şu anki adedi kullanılır; adet geçmişi tutulmuyor.
+    /// </summary>
     private static int GruptakiHayvanSayisi(IIsBirimi isBirimi, int grupId, DateTime tarih)
     {
         DateTime gun = tarih.Date;
-        return isBirimi.Repo<GrupGecmisi>().Say(g =>
-            g.GrupId == grupId && g.GirisTarihi <= gun && (g.CikisTarihi == null || g.CikisTarihi > gun));
+        return isBirimi.Repo<GrupGecmisi>()
+            .Listele(g => g.GrupId == grupId && g.GirisTarihi <= gun && (g.CikisTarihi == null || g.CikisTarihi > gun), g => g.Hayvan)
+            .Sum(g => g.Hayvan.Adet);
     }
 }

@@ -22,6 +22,16 @@ public class HayvanServisi : BaseServis<Hayvan>
             .ToList();
     }
 
+    /// <summary>Bir kategorideki hayvanlar (hayvan ekranındaki kategori filtresi).</summary>
+    public List<Hayvan> KategoriyeGoreListele(HayvanKategorisi kategori)
+    {
+        using var isBirimi = new IsBirimi();
+        return isBirimi.Repo<Hayvan>()
+            .Listele(h => h.HayvanTuru.Kategori == kategori, h => h.HayvanTuru, h => h.Grup, h => h.Anne)
+            .OrderBy(h => h.KupeNo)
+            .ToList();
+    }
+
     /// <summary>Anne olarak seçilebilecek hayvanlar: aynı türden, dişi ve hayvanın kendisi olmayan.</summary>
     public List<Hayvan> AnneAdaylariniListele(int hayvanTuruId, int hayvanId)
     {
@@ -35,7 +45,7 @@ public class HayvanServisi : BaseServis<Hayvan>
     // ---- Ekle / Güncelle / Sil adımlarının hayvana özel kısımları ----
 
     private protected override string AyniKayitMesaji(Hayvan hayvan) =>
-        $"{hayvan.KupeNo} küpe numarası başka bir hayvanda kayıtlı.";
+        $"{hayvan.KupeNo} başka bir hayvan kaydında kullanılıyor (küpe no, at adı ve sürü adı benzersiz olmalı).";
 
     // Silme sadece yanlış girilmiş kayıtlar içindir; bağlı kaydı olan hayvanı veritabanı (Restrict) sildirmez.
     private protected override string SilinememeNedeni =>
@@ -76,6 +86,7 @@ public class HayvanServisi : BaseServis<Hayvan>
     private protected override void Aktar(Hayvan yeni, Hayvan kayitli)
     {
         kayitli.KupeNo = yeni.KupeNo;
+        kayitli.Adet = yeni.Adet;
         kayitli.HayvanTuruId = yeni.HayvanTuruId;
         kayitli.Irk = yeni.Irk;
         kayitli.Cinsiyet = yeni.Cinsiyet;
@@ -93,18 +104,25 @@ public class HayvanServisi : BaseServis<Hayvan>
     {
         var hayvanlar = isBirimi.Repo<Hayvan>();
 
+        HayvanTuru tur = isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId)
+            ?? throw new IsKuraliException("Hayvan türü seçilmelidir.");
+        HayvanKategorisi kategori = tur.Kategori;
+
+        // Küpe numaraları büyük harfle saklanır; at adı ve sürü adı yazıldığı gibi kalır.
+        if (kategori.KupeliMi())
+            hayvan.KupeNo = hayvan.KupeNo.ToUpperInvariant();
+
         // Sorgularda kullanılacak değerler (EF Core bunları SQL parametresine çevirir).
         int id = hayvan.Id;
         string kupeNo = hayvan.KupeNo;
 
         if (string.IsNullOrEmpty(kupeNo))
-            throw new IsKuraliException("Küpe numarası boş bırakılamaz.");
+            throw new IsKuraliException($"{kategori.KimlikEtiketi()} boş bırakılamaz.");
 
         if (hayvanlar.VarMi(h => h.KupeNo == kupeNo && h.Id != id))
             throw new IsKuraliException(AyniKayitMesaji(hayvan));
 
-        if (isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId) is null)
-            throw new IsKuraliException("Hayvan türü seçilmelidir.");
+        KategoriKurallariniDenetle(hayvan, tur);
 
         if (hayvan.DogumTarihi > hayvan.GirisTarihi)
             throw new IsKuraliException("Doğum tarihi, çiftliğe giriş tarihinden sonra olamaz.");
@@ -118,9 +136,30 @@ public class HayvanServisi : BaseServis<Hayvan>
 
         // Yavrusu olan bir hayvan sonradan erkek ya da başka tür yapılamaz.
         int turId = hayvan.HayvanTuruId;
-        bool erkek = hayvan.Cinsiyet == Cinsiyet.Erkek;
-        if (id != 0 && hayvanlar.VarMi(y => y.AnneId == id && (erkek || y.HayvanTuruId != turId)))
-            throw new IsKuraliException("Bu hayvanın kayıtlı yavrusu var; cinsiyeti erkek yapılamaz ve türü değiştirilemez.");
+        bool disiDegil = hayvan.Cinsiyet != Cinsiyet.Disi;
+        if (id != 0 && hayvanlar.VarMi(y => y.AnneId == id && (disiDegil || y.HayvanTuruId != turId)))
+            throw new IsKuraliException("Bu hayvanın kayıtlı yavrusu var; cinsiyeti ve türü değiştirilemez.");
+    }
+
+    /// <summary>
+    /// Kanatlılar sürü olarak (adet ile) tutulur; diğer kategorilerde her kayıt tek bir hayvandır.
+    /// </summary>
+    private static void KategoriKurallariniDenetle(Hayvan hayvan, HayvanTuru tur)
+    {
+        if (tur.Kategori.SuruOlarakTutulurMu())
+        {
+            if (hayvan.AnneId is not null)
+                throw new IsKuraliException("Kanatlı sürü kaydında anne seçilemez.");
+            return;
+        }
+
+        if (hayvan.Adet != 1)
+            throw new IsKuraliException(
+                $"{tur.Ad} ({tur.Kategori.GorunenAd()}) hayvanları tek tek kaydedilir, adet 1 olmalıdır. " +
+                "Adetli sürü kaydı sadece kanatlılar içindir.");
+
+        if (hayvan.Cinsiyet == Cinsiyet.Karisik)
+            throw new IsKuraliException("\"Karışık\" cinsiyet sadece kanatlı sürüler içindir.");
     }
 
     private static void GrubuDenetle(IIsBirimi isBirimi, Hayvan hayvan, Hayvan? eski)
@@ -134,12 +173,13 @@ public class HayvanServisi : BaseServis<Hayvan>
         if (grup.HayvanTuruId != hayvan.HayvanTuruId)
             throw new IsKuraliException($"\"{grup.Ad}\" grubu farklı bir hayvan türüne ait.");
 
-        // Hayvan bu gruba yeni giriyorsa grubun padoğunda yer olmalı.
-        if (grupId != eski?.GrupId && grup.PadokId is int padokId)
+        // Hayvan (ya da sürü) bu gruba yeni giriyorsa ya da sürünün adedi arttıysa padokta yer olmalı.
+        // Padoktaki hayvan sayısı = kayıtların adetleri toplamı.
+        if ((grupId != eski?.GrupId || hayvan.Adet > eski.Adet) && grup.PadokId is int padokId)
         {
             int id = hayvan.Id;
-            int digerleri = isBirimi.Repo<Hayvan>().Say(h => h.Grup!.PadokId == padokId && h.Id != id);
-            PadokServisi.KapasiteyiDenetle(isBirimi.Repo<Padok>().Getir(padokId)!, digerleri + 1);
+            int digerleri = isBirimi.Repo<Hayvan>().Bul(h => h.Grup!.PadokId == padokId && h.Id != id).Sum(h => h.Adet);
+            PadokServisi.KapasiteyiDenetle(isBirimi.Repo<Padok>().Getir(padokId)!, digerleri + hayvan.Adet);
         }
     }
 

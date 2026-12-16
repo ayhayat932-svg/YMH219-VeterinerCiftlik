@@ -13,6 +13,12 @@ public partial class TartimDuzenleForm : DuzenlemeFormTemel
     {
         InitializeComponent();
         dtTarih.Properties.MaxValue = DateTime.Today;
+
+        // Kanatlı sürüde tek tek tartılmaz: birkaç hayvan tartılıp hayvan başı ortalama girilir.
+        lkpHayvan.EditValueChanged += (_, _) =>
+            itemKilo.Text = lkpHayvan.GetSelectedDataRow() is Hayvan { Adet: > 1 }
+                ? "Ortalama Ağırlık (kg / hayvan) *"
+                : "Canlı Ağırlık (kg) *";
     }
 
     protected override void FormuHazirla()

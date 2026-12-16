@@ -10,6 +10,12 @@ public class BesiPerformansSatiri
     public string Tur { get; init; } = "";
     public string? Grup { get; init; }
 
+    /// <summary>
+    /// Satırdaki hayvan sayısı: tek hayvanda 1, kanatlı sürüde sürünün adedi.
+    /// Sürüde kilolar, artış ve yem hayvan başı ortalamadır; sürü toplamları hesaplanırken adetle çarpılır.
+    /// </summary>
+    public int Adet { get; init; } = 1;
+
     /// <summary>Dönemin ölçüm noktaları: başlangıçta son bilinen kilo, sonda son tartım.</summary>
     public DateTime BaslangicTarihi { get; init; }
     public decimal BaslangicKilo { get; init; }

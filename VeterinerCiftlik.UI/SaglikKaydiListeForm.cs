@@ -11,7 +11,7 @@ public class SaglikKaydiListeForm : ListeFormTemel
     {
         Text = "Sağlık Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("Belirti", "Belirti");
         SutunEkle("Teshis", "Teşhis");
         SutunEkle("Tedavi", "Tedavi");

@@ -12,7 +12,7 @@ public class SutKaydiListeForm : ListeFormTemel
     {
         Text = "Süt Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("SabahLt", "Sabah", "{0:n2} lt");
         SutunEkle("AksamLt", "Akşam", "{0:n2} lt");
         SutunEkle("ToplamLt", "Günlük Toplam", "{0:n2} lt")

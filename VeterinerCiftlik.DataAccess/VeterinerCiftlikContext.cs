@@ -56,8 +56,8 @@ public class VeterinerCiftlikContext : DbContext
         // ---- Hayvan ----
         modelBuilder.Entity<Hayvan>(e =>
         {
-            e.Property(h => h.KupeNo).HasMaxLength(20);
-            e.HasIndex(h => h.KupeNo).IsUnique(); // Aynı küpe numarası iki kez girilemez.
+            e.Property(h => h.KupeNo).HasMaxLength(30);
+            e.HasIndex(h => h.KupeNo).IsUnique(); // Aynı küpe no / at adı / sürü adı iki kez girilemez.
             e.Property(h => h.Irk).HasMaxLength(50);
 
             // Kendine referans: bir annenin birden çok yavrusu olabilir.

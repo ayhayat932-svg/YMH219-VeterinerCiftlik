@@ -12,7 +12,7 @@ public class TartimListeForm : ListeFormTemel
     {
         Text = "Tartımlar";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("Hayvan.KupeNo", "Küpe No");
+        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("Kilo", "Canlı Ağırlık", "{0:n2} kg");
         SutunEkle("OncekiKilo", "Önceki Ağırlık", "{0:n2} kg");
         SutunEkle("GunlukArtis", "Günlük Artış", "{0:n3} kg/gün")

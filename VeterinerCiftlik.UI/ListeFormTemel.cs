@@ -168,7 +168,7 @@ public partial class ListeFormTemel : XtraForm
         if (SeciliKayit is not BaseEntity kayit)
             return;
 
-        // {kayit}: entity'nin ToString() metodu çalışır (hayvanda küpe no, diğerlerinde ad).
+        // {kayit}: entity'nin ToString() metodu çalışır (hayvanda küpe no / at adı / sürü adı, diğerlerinde ad).
         if (!Mesajlar.Onayla(this, $"{kayit} silinsin mi?\nBu işlem geri alınamaz."))
             return;
 

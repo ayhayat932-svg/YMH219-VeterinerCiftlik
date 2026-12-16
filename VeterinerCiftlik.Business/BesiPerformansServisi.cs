@@ -65,6 +65,7 @@ public class BesiPerformansServisi
             satirlar.Add(new BesiPerformansSatiri
             {
                 KupeNo = hayvan.KupeNo,
+                Adet = hayvan.Adet,
                 Tur = hayvan.HayvanTuru.Ad,
                 Grup = hayvan.Grup?.Ad,
                 BaslangicTarihi = bas.Tarih,
@@ -82,13 +83,14 @@ public class BesiPerformansServisi
     /// <summary>
     /// Sürünün yem dönüşüm oranı: satırların ortalaması değil, toplam yem / toplam artış.
     /// (Az yiyip az alan bir hayvan ile çok yiyip çok alan bir hayvan eşit ağırlıkta sayılmasın.)
-    /// Sadece YDO'su hesaplanabilen hayvanlar katılır.
+    /// Sadece YDO'su hesaplanabilen hayvanlar katılır. Sürü satırları hayvan başı değer taşıdığı için
+    /// adediyle çarpılır (500 tavukluk sürü tek bir sığırla aynı ağırlıkta sayılmasın).
     /// </summary>
     public static decimal? SuruYemDonusumOrani(IEnumerable<BesiPerformansSatiri> satirlar)
     {
         var hesaplananlar = satirlar.Where(s => s.YemDonusumOrani is not null).ToList();
-        decimal toplamArtis = hesaplananlar.Sum(s => s.Artis);
-        return toplamArtis > 0 ? hesaplananlar.Sum(s => s.TuketilenYemKg) / toplamArtis : null;
+        decimal toplamArtis = hesaplananlar.Sum(s => s.Artis * s.Adet);
+        return toplamArtis > 0 ? hesaplananlar.Sum(s => s.TuketilenYemKg * s.Adet) / toplamArtis : null;
     }
 
     /// <summary>Hayvan o gün bu grupta mıydı? (Giriş günü sayılır, çıkış günü sayılmaz.)</summary>

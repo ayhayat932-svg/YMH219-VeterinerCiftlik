@@ -32,15 +32,16 @@ public partial class BesiPerformansForm : XtraForm
         btnExcel.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/xaf/action_export_toxls.svg");
         btnRapor.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/spreadsheet/printpreview.svg");
 
-        SutunEkle("KupeNo", "Küpe No").Summary.Add(SummaryItemType.Count, "KupeNo", "{0} hayvan");
+        SutunEkle("KupeNo", "Hayvan / Sürü").Summary.Add(SummaryItemType.Count, "KupeNo", "{0} kayıt");
+        SutunEkle("Adet", "Adet").Summary.Add(SummaryItemType.Sum, "Adet", "{0} hayvan"); // Sürüde kilolar ve yem hayvan başı ortalamadır.
         SutunEkle("Tur", "Tür");
         SutunEkle("Grup", "Şu Anki Grup");
         SutunEkle("BaslangicTarihi", "Ölçüm Başı", "dd.MM.yyyy", FormatType.DateTime);
-        SutunEkle("BaslangicKilo", "Baş Kilo", "{0:n1} kg");
+        SutunEkle("BaslangicKilo", "Baş Kilo", "{0:n2} kg");
         SutunEkle("BitisTarihi", "Ölçüm Sonu", "dd.MM.yyyy", FormatType.DateTime);
-        SutunEkle("BitisKilo", "Son Kilo", "{0:n1} kg");
+        SutunEkle("BitisKilo", "Son Kilo", "{0:n2} kg");
         SutunEkle("Gun", "Gün");
-        SutunEkle("Artis", "Artış", "{0:n1} kg").Summary.Add(SummaryItemType.Sum, "Artis", "{0:n1} kg");
+        SutunEkle("Artis", "Artış", "{0:n2} kg").Summary.Add(SummaryItemType.Sum, "Artis", "{0:n1} kg");
         SutunEkle("GunlukArtis", "Günlük Artış", "{0:n3} kg/gün").Summary.Add(SummaryItemType.Average, "GunlukArtis", "Ort: {0:n3}");
         SutunEkle("TuketilenYemKg", "Yediği Yem", "{0:n1} kg").Summary.Add(SummaryItemType.Sum, "TuketilenYemKg", "{0:n1} kg");
         SutunEkle("YemMaliyeti", "Yem Maliyeti", "{0:n2} TL").Summary.Add(SummaryItemType.Sum, "YemMaliyeti", "{0:n2} TL");

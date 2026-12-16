@@ -3,7 +3,7 @@ using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Entities;
 
-/// <summary>Çiftlikteki tek bir hayvan. Projenin merkez tablosu.</summary>
+/// <summary>Çiftlikteki bir hayvan ya da (kanatlılarda) bir sürü. Projenin merkez tablosu.</summary>
 public class Hayvan : BaseEntity
 {
     private string _kupeNo = string.Empty;
@@ -11,12 +11,28 @@ public class Hayvan : BaseEntity
     private DateTime? _dogumTarihi;
     private DateTime _girisTarihi = DateTime.Today;
     private decimal _girisKilosu;
+    private int _adet = 1;
 
-    /// <summary>Kulak küpesindeki kimlik numarası. Benzersizliği DbContext'te tanımlanacak.</summary>
+    /// <summary>
+    /// Kaydın kimliği; anlamı kategoriye göre değişir (bkz. HayvanKategorisi.KimlikEtiketi):
+    /// büyükbaş ve küçükbaşta kulak küpesi numarası, atta adı, kanatlıda sürü adı (ör. "Kümes 1").
+    /// Hepsi benzersizdir (DbContext'te unique index). Küpe numaraları serviste büyük harfe çevrilir.
+    /// </summary>
     public string KupeNo
     {
         get => _kupeNo;
-        set => _kupeNo = ZorunluMetin(value, "Küpe numarası", 20).ToUpperInvariant();
+        set => _kupeNo = ZorunluMetin(value, "Küpe no / ad", 30);
+    }
+
+    /// <summary>
+    /// Kayıttaki hayvan sayısı. Tek hayvanda 1; kanatlılar tek tek değil sürü olarak kaydedildiği için
+    /// sürüdeki hayvan sayısıdır. Sürüde ölüm ya da satış oldukça azaltılır.
+    /// Sürünün kiloları (giriş kilosu, tartımlar) hayvan başı ortalamadır.
+    /// </summary>
+    public int Adet
+    {
+        get => _adet;
+        set => _adet = value >= 1 ? value : throw new ArgumentException("Adet en az 1 olmalıdır.");
     }
 
     public string? Irk
