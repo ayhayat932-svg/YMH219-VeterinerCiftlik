@@ -2,12 +2,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VeterinerCiftlik.Entities;
 
-/// <summary>Sağmal hayvanın günlük süt verimi (sabah ve akşam sağımı).</summary>
+/// <summary>
+/// Sağmal hayvanın bir günlük süt verimi. Her kayıt, o günü kapsayan laktasyona bağlıdır;
+/// laktasyonu kullanıcı seçmez, servis tarihe göre bulur.
+/// </summary>
 public class SutKaydi : BaseEntity
 {
     private DateTime _tarih = DateTime.Today;
-    private decimal _sabahLt;
-    private decimal _aksamLt;
+    private decimal _gunlukVerimLt;
 
     public DateTime Tarih
     {
@@ -23,18 +25,22 @@ public class SutKaydi : BaseEntity
     public int HayvanId { get; set; }
     public Hayvan Hayvan { get; set; } = null!;
 
-    public decimal SabahLt
+    public int LaktasyonId { get; set; }
+    public Laktasyon Laktasyon { get; set; } = null!;
+
+    /// <summary>O gün sağılan toplam süt (lt).</summary>
+    public decimal GunlukVerimLt
     {
-        get => _sabahLt;
-        set => _sabahLt = NegatifOlmayanSayi(value, "Sabah sütü");
+        get => _gunlukVerimLt;
+        set
+        {
+            if (value > 100)
+                throw new ArgumentException("Günlük verim 100 litreden fazla olamaz.");
+            _gunlukVerimLt = PozitifSayi(value, "Günlük verim");
+        }
     }
 
-    public decimal AksamLt
-    {
-        get => _aksamLt;
-        set => _aksamLt = NegatifOlmayanSayi(value, "Akşam sütü");
-    }
-
+    /// <summary>Laktasyonun kaçıncı günü (sağımın 1. günü = laktasyon başlangıcı). Laktasyon yüklenmemişse boş.</summary>
     [NotMapped]
-    public decimal ToplamLt => SabahLt + AksamLt;
+    public int? LaktasyonGunu => Laktasyon is null ? null : (Tarih.Date - Laktasyon.Baslangic).Days + 1;
 }

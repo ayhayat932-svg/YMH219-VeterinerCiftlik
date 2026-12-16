@@ -4,8 +4,8 @@ using VeterinerCiftlik.Entities;
 namespace VeterinerCiftlik.UI;
 
 /// <summary>
-/// Süt kaydı: sadece tarih, sabah ve akşam sütü girilir. Hayvan, süt ekranında (kategori → küpe no)
-/// önceden seçilmiştir; formun başlığında görünür.
+/// Günlük süt kaydı: sadece tarih ve günlük verim girilir. Hayvan, süt ekranında (kategori → küpe no)
+/// önceden seçilmiştir; formun başlığında görünür. Kayıt, o günü kapsayan laktasyona servis tarafından bağlanır.
 /// </summary>
 public partial class SutKaydiDuzenleForm : DuzenlemeFormTemel
 {
@@ -37,14 +37,13 @@ public partial class SutKaydiDuzenleForm : DuzenlemeFormTemel
         {
             Text = "Yeni Süt Kaydı" + kimlik;
             dtTarih.EditValue = DateTime.Today;
-            ActiveControl = spnSabahLt; // Tarih bugün gelir; doğrudan sabah sütü yazılsın.
+            ActiveControl = spnGunlukVerimLt; // Tarih bugün gelir; doğrudan günlük verim yazılsın.
             return;
         }
 
         Text = "Süt Kaydı Düzenle" + kimlik;
         dtTarih.EditValue = kayit.Tarih;
-        spnSabahLt.Value = kayit.SabahLt;
-        spnAksamLt.Value = kayit.AksamLt;
+        spnGunlukVerimLt.Value = kayit.GunlukVerimLt;
     }
 
     protected override BaseEntity FormdanOku()
@@ -55,8 +54,7 @@ public partial class SutKaydiDuzenleForm : DuzenlemeFormTemel
             HayvanId = _hayvanId ?? throw new InvalidOperationException("Süt ekranında önce küpe no seçilmelidir.")
         };
         Aktar(dtTarih, () => kayit.Tarih = dtTarih.EditValue as DateTime? ?? throw new ArgumentException("Tarih boş bırakılamaz."));
-        Aktar(spnSabahLt, () => kayit.SabahLt = spnSabahLt.Value);
-        Aktar(spnAksamLt, () => kayit.AksamLt = spnAksamLt.Value);
+        Aktar(spnGunlukVerimLt, () => kayit.GunlukVerimLt = spnGunlukVerimLt.Value);
         return kayit;
     }
 

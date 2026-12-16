@@ -23,6 +23,9 @@ public class VeterinerCiftlikContext : DbContext
     public DbSet<RasyonDetay> RasyonDetaylari => Set<RasyonDetay>();
     public DbSet<YemlemeKaydi> YemlemeKayitlari => Set<YemlemeKaydi>();
     public DbSet<Tartim> Tartimlar => Set<Tartim>();
+
+    // ---- Süt ----
+    public DbSet<Laktasyon> Laktasyonlar => Set<Laktasyon>();
     public DbSet<SutKaydi> SutKayitlari => Set<SutKaydi>();
 
     // ---- Sağlık ----
@@ -80,6 +83,9 @@ public class VeterinerCiftlikContext : DbContext
         // Aynı tür adı ve yem adı iki kez girilmesin.
         modelBuilder.Entity<HayvanTuru>().HasIndex(x => x.Ad).IsUnique();
         modelBuilder.Entity<Yem>().HasIndex(x => x.Ad).IsUnique();
+
+        // Bir hayvanın aynı numaralı iki laktasyonu olamaz (ör. iki tane "2. laktasyon").
+        modelBuilder.Entity<Laktasyon>().HasIndex(x => new { x.HayvanId, x.No }).IsUnique();
 
         // ---- Başlangıç verisi (seed) ----
         // Migration ile birlikte eklenir. Tarih sabit olmalı: DateTime.Now yazılsaydı

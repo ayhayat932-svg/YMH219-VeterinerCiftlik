@@ -12,23 +12,19 @@ namespace VeterinerCiftlik.UI
         {
             layoutControl = new DevExpress.XtraLayout.LayoutControl();
             dtTarih = new DevExpress.XtraEditors.DateEdit();
-            spnSabahLt = new DevExpress.XtraEditors.SpinEdit();
-            spnAksamLt = new DevExpress.XtraEditors.SpinEdit();
+            spnGunlukVerimLt = new DevExpress.XtraEditors.SpinEdit();
             layoutRoot = new DevExpress.XtraLayout.LayoutControlGroup();
             itemTarih = new DevExpress.XtraLayout.LayoutControlItem();
-            itemSabahLt = new DevExpress.XtraLayout.LayoutControlItem();
-            itemAksamLt = new DevExpress.XtraLayout.LayoutControlItem();
+            itemGunlukVerimLt = new DevExpress.XtraLayout.LayoutControlItem();
             boslukAlt = new DevExpress.XtraLayout.EmptySpaceItem();
             ((System.ComponentModel.ISupportInitialize)layoutControl).BeginInit();
             layoutControl.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties.CalendarTimeProperties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)spnSabahLt.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)spnAksamLt.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)spnGunlukVerimLt.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).BeginInit();
             ((System.ComponentModel.ISupportInitialize)itemTarih).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)itemSabahLt).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)itemAksamLt).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)itemGunlukVerimLt).BeginInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).BeginInit();
             SuspendLayout();
             // 
@@ -36,13 +32,12 @@ namespace VeterinerCiftlik.UI
             // 
             layoutControl.AllowCustomization = false;
             layoutControl.Controls.Add(dtTarih);
-            layoutControl.Controls.Add(spnSabahLt);
-            layoutControl.Controls.Add(spnAksamLt);
+            layoutControl.Controls.Add(spnGunlukVerimLt);
             layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
             layoutControl.Location = new System.Drawing.Point(0, 0);
             layoutControl.Name = "layoutControl";
             layoutControl.Root = layoutRoot;
-            layoutControl.Size = new System.Drawing.Size(460, 138);
+            layoutControl.Size = new System.Drawing.Size(460, 130);
             layoutControl.TabIndex = 0;
             // 
             // dtTarih
@@ -56,39 +51,26 @@ namespace VeterinerCiftlik.UI
             dtTarih.StyleController = layoutControl;
             dtTarih.TabIndex = 0;
             // 
-            // spnSabahLt
+            // spnGunlukVerimLt
             // 
-            spnSabahLt.EditValue = new decimal(new int[] { 0, 0, 0, 0 });
-            spnSabahLt.Location = new System.Drawing.Point(120, 48);
-            spnSabahLt.Name = "spnSabahLt";
-            spnSabahLt.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            spnSabahLt.Properties.MaskSettings.Set("mask", "n2");
-            spnSabahLt.Properties.MaxValue = new decimal(new int[] { 200, 0, 0, 0 });
-            spnSabahLt.Properties.UseMaskAsDisplayFormat = true;
-            spnSabahLt.Size = new System.Drawing.Size(328, 28);
-            spnSabahLt.StyleController = layoutControl;
-            spnSabahLt.TabIndex = 1;
-            // 
-            // spnAksamLt
-            // 
-            spnAksamLt.EditValue = new decimal(new int[] { 0, 0, 0, 0 });
-            spnAksamLt.Location = new System.Drawing.Point(120, 84);
-            spnAksamLt.Name = "spnAksamLt";
-            spnAksamLt.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            spnAksamLt.Properties.MaskSettings.Set("mask", "n2");
-            spnAksamLt.Properties.MaxValue = new decimal(new int[] { 200, 0, 0, 0 });
-            spnAksamLt.Properties.UseMaskAsDisplayFormat = true;
-            spnAksamLt.Size = new System.Drawing.Size(328, 28);
-            spnAksamLt.StyleController = layoutControl;
-            spnAksamLt.TabIndex = 2;
+            spnGunlukVerimLt.EditValue = new decimal(new int[] { 0, 0, 0, 0 });
+            spnGunlukVerimLt.Location = new System.Drawing.Point(120, 48);
+            spnGunlukVerimLt.Name = "spnGunlukVerimLt";
+            spnGunlukVerimLt.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            spnGunlukVerimLt.Properties.MaskSettings.Set("mask", "n2");
+            spnGunlukVerimLt.Properties.MaxValue = new decimal(new int[] { 100, 0, 0, 0 });
+            spnGunlukVerimLt.Properties.UseMaskAsDisplayFormat = true;
+            spnGunlukVerimLt.Size = new System.Drawing.Size(328, 28);
+            spnGunlukVerimLt.StyleController = layoutControl;
+            spnGunlukVerimLt.TabIndex = 1;
             // 
             // layoutRoot
             // 
             layoutRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             layoutRoot.GroupBordersVisible = false;
-            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemTarih, itemSabahLt, itemAksamLt, boslukAlt });
+            layoutRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { itemTarih, itemGunlukVerimLt, boslukAlt });
             layoutRoot.Name = "layoutRoot";
-            layoutRoot.Size = new System.Drawing.Size(460, 138);
+            layoutRoot.Size = new System.Drawing.Size(460, 130);
             layoutRoot.TextVisible = false;
             // 
             // itemTarih
@@ -99,25 +81,17 @@ namespace VeterinerCiftlik.UI
             itemTarih.Size = new System.Drawing.Size(440, 36);
             itemTarih.Text = "Tarih *";
             // 
-            // itemSabahLt
+            // itemGunlukVerimLt
             // 
-            itemSabahLt.Control = spnSabahLt;
-            itemSabahLt.Location = new System.Drawing.Point(0, 36);
-            itemSabahLt.Name = "itemSabahLt";
-            itemSabahLt.Size = new System.Drawing.Size(440, 36);
-            itemSabahLt.Text = "Sabah Sütü (lt)";
-            // 
-            // itemAksamLt
-            // 
-            itemAksamLt.Control = spnAksamLt;
-            itemAksamLt.Location = new System.Drawing.Point(0, 72);
-            itemAksamLt.Name = "itemAksamLt";
-            itemAksamLt.Size = new System.Drawing.Size(440, 36);
-            itemAksamLt.Text = "Akşam Sütü (lt)";
+            itemGunlukVerimLt.Control = spnGunlukVerimLt;
+            itemGunlukVerimLt.Location = new System.Drawing.Point(0, 36);
+            itemGunlukVerimLt.Name = "itemGunlukVerimLt";
+            itemGunlukVerimLt.Size = new System.Drawing.Size(440, 36);
+            itemGunlukVerimLt.Text = "Günlük Verim (lt) *";
             // 
             // boslukAlt
             // 
-            boslukAlt.Location = new System.Drawing.Point(0, 108);
+            boslukAlt.Location = new System.Drawing.Point(0, 72);
             boslukAlt.Name = "boslukAlt";
             boslukAlt.Size = new System.Drawing.Size(440, 10);
             // 
@@ -125,7 +99,7 @@ namespace VeterinerCiftlik.UI
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(460, 190);
+            ClientSize = new System.Drawing.Size(460, 182);
             Controls.Add(layoutControl);
             Name = "SutKaydiDuzenleForm";
             Controls.SetChildIndex(layoutControl, 0);
@@ -133,12 +107,10 @@ namespace VeterinerCiftlik.UI
             layoutControl.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)dtTarih.Properties.CalendarTimeProperties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)spnSabahLt.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)spnAksamLt.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)spnGunlukVerimLt.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutRoot).EndInit();
             ((System.ComponentModel.ISupportInitialize)itemTarih).EndInit();
-            ((System.ComponentModel.ISupportInitialize)itemSabahLt).EndInit();
-            ((System.ComponentModel.ISupportInitialize)itemAksamLt).EndInit();
+            ((System.ComponentModel.ISupportInitialize)itemGunlukVerimLt).EndInit();
             ((System.ComponentModel.ISupportInitialize)boslukAlt).EndInit();
             ResumeLayout(false);
         }
@@ -148,11 +120,9 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraLayout.LayoutControl layoutControl;
         private DevExpress.XtraLayout.LayoutControlGroup layoutRoot;
         private DevExpress.XtraEditors.DateEdit dtTarih;
-        private DevExpress.XtraEditors.SpinEdit spnSabahLt;
-        private DevExpress.XtraEditors.SpinEdit spnAksamLt;
+        private DevExpress.XtraEditors.SpinEdit spnGunlukVerimLt;
         private DevExpress.XtraLayout.LayoutControlItem itemTarih;
-        private DevExpress.XtraLayout.LayoutControlItem itemSabahLt;
-        private DevExpress.XtraLayout.LayoutControlItem itemAksamLt;
+        private DevExpress.XtraLayout.LayoutControlItem itemGunlukVerimLt;
         private DevExpress.XtraLayout.EmptySpaceItem boslukAlt;
     }
 }

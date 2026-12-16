@@ -17,10 +17,10 @@ public class SutKaydiListeForm : HayvanSecimliListeFormTemel
     {
         Text = "Süt Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("SabahLt", "Sabah", "{0:n2} lt");
-        SutunEkle("AksamLt", "Akşam", "{0:n2} lt");
-        SutunEkle("ToplamLt", "Günlük Toplam", "{0:n2} lt")
-            .Summary.Add(SummaryItemType.Sum, "ToplamLt", "Toplam: {0:n2} lt");
+        SutunEkle("Laktasyon.No", "Laktasyon", "{0}. laktasyon");
+        SutunEkle("LaktasyonGunu", "Laktasyon Günü", "{0}. gün");
+        SutunEkle("GunlukVerimLt", "Günlük Verim", "{0:n2} lt")
+            .Summary.Add(SummaryItemType.Sum, "GunlukVerimLt", "Toplam: {0:n2} lt");
     }
 
     protected override string KayitlarAdi => "Süt kayıtlarını";

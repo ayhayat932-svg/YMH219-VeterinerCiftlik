@@ -32,6 +32,7 @@ public partial class AnaForm : RibbonForm
             [btnYemler] = FormAc<YemListeForm>,
             [btnRasyonlar] = FormAc<RasyonListeForm>,
             [btnTartimlar] = FormAc<TartimListeForm>,
+            [btnLaktasyonlar] = FormAc<LaktasyonListeForm>,
             [btnSutKayitlari] = FormAc<SutKaydiListeForm>,
             [btnYemlemeler] = FormAc<YemlemeListeForm>,
             [btnBesiPerformansi] = FormAc<BesiPerformansForm>,
@@ -159,6 +160,7 @@ public partial class AnaForm : RibbonForm
 
         IkonAta(btnTartimlar, "chart/chart");
         IkonAta(btnYemlemeler, "business objects/bo_order");
+        IkonAta(btnLaktasyonlar, "scheduling/timelineview");
         IkonAta(btnSutKayitlari, "chart/charttype_splinearea");
         IkonAta(btnYemler, "business objects/bo_product");
         IkonAta(btnRasyonlar, "business objects/bo_order_item");

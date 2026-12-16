@@ -27,7 +27,7 @@ public static class CiftlikBaglami
         List<Hayvan> aktifler = hayvanlar.Where(h => h.Durum == HayvanDurumu.Aktif).ToList();
         List<Grup> gruplar = isBirimi.Repo<Grup>().Listele(null, g => g.Rasyon, g => g.Padok);
         var tartimlar = isBirimi.Repo<Tartim>().Listele().ToLookup(t => t.HayvanId);
-        var sutler = isBirimi.Repo<SutKaydi>().Listele(s => s.Tarih >= bugun.AddDays(-14)).ToLookup(s => s.HayvanId);
+        var sutler = isBirimi.Repo<SutKaydi>().Listele(s => s.Tarih >= bugun.AddDays(-14), s => s.Laktasyon).ToLookup(s => s.HayvanId);
         var yemlemeler = isBirimi.Repo<YemlemeKaydi>().Listele(y => y.Tarih >= bugun.AddDays(-14), y => y.Yem).ToLookup(y => y.GrupId);
         List<SaglikKaydi> saglik = isBirimi.Repo<SaglikKaydi>().Listele(s => s.Tarih >= bugun.AddDays(-60), s => s.Hayvan);
         List<Uyari> uyarilar = isBirimi.Repo<Uyari>().Listele(u => !u.OkunduMu, u => u.Hayvan);
@@ -116,7 +116,8 @@ public static class CiftlikBaglami
             foreach (Hayvan h in sutVerenler.Take(EnFazlaHayvanSatiri))
             {
                 var kayitlar = sutler[h.Id].OrderBy(s => s.Tarih).ToList();
-                m.AppendLine($"- {h.KupeNo}: ortalama {kayitlar.Average(s => s.ToplamLt):n1} lt, son {kayitlar[^1].ToplamLt:n1} lt ({kayitlar[^1].Tarih:dd.MM})");
+                SutKaydi son = kayitlar[^1];
+                m.AppendLine($"- {h.KupeNo}: ortalama {kayitlar.Average(s => s.GunlukVerimLt):n1} lt, son {son.GunlukVerimLt:n1} lt ({son.Tarih:dd.MM}; {son.Laktasyon.No}. laktasyonun {son.LaktasyonGunu}. günü)");
             }
             m.AppendLine();
         }
@@ -171,9 +172,16 @@ public static class CiftlikBaglami
         m.AppendLine("Aşılar: " + (asilar.Count == 0 ? "kayıt yok" : string.Join("; ", asilar.Select(a =>
             $"{a.Tarih:dd.MM.yy} {a.AsiAdi}" + (a.SonrakiAsiTarihi is DateTime s ? $" (sonraki {s:dd.MM.yy})" : "")))));
 
+        var laktasyonlar = new LaktasyonServisi().HayvanaGoreListele(id);
+        if (laktasyonlar.Count > 0)
+            m.AppendLine("Laktasyonlar: " + string.Join("; ", laktasyonlar.Select(l =>
+                $"{l.No}. laktasyon {l.Baslangic:dd.MM.yy} - " + (l.Bitis is DateTime b ? $"{b:dd.MM.yy}" : "devam ediyor") +
+                $" ({l.SagimGunu} gün" + (l.OrtalamaGunlukVerim is decimal o ? $", ort. {o:n1} lt/gün" : "") +
+                (l.KuruDonemGun is int k ? $", kuru dönem {k} gün" : "") + ")")));
+
         var sut = isBirimi.Repo<SutKaydi>().Listele(s => s.HayvanId == id).OrderBy(s => s.Tarih).TakeLast(14).ToList();
         if (sut.Count > 0)
-            m.AppendLine("Süt (son 14 kayıt): " + string.Join("; ", sut.Select(s => $"{s.Tarih:dd.MM} {s.ToplamLt:n1} lt")));
+            m.AppendLine("Süt (son 14 kayıt): " + string.Join("; ", sut.Select(s => $"{s.Tarih:dd.MM} {s.GunlukVerimLt:n1} lt")));
     }
 
     /// <summary>Enum'un ekrandaki Türkçe adını ([Display]) verir.</summary>

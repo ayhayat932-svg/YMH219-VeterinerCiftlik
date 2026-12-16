@@ -36,6 +36,7 @@
             btnHayvanTurleri = new DevExpress.XtraBars.BarButtonItem();
             btnTartimlar = new DevExpress.XtraBars.BarButtonItem();
             btnYemlemeler = new DevExpress.XtraBars.BarButtonItem();
+            btnLaktasyonlar = new DevExpress.XtraBars.BarButtonItem();
             btnSutKayitlari = new DevExpress.XtraBars.BarButtonItem();
             btnYemler = new DevExpress.XtraBars.BarButtonItem();
             btnRasyonlar = new DevExpress.XtraBars.BarButtonItem();
@@ -68,9 +69,9 @@
             // ribbon
             //
             ribbon.ExpandCollapseItem.Id = 0;
-            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi });
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi, btnLaktasyonlar });
             ribbon.Location = new System.Drawing.Point(0, 0);
-            ribbon.MaxItemId = 18;
+            ribbon.MaxItemId = 19;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSut, pageSaglik, pageYapayZeka });
             ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
@@ -119,6 +120,13 @@
             btnYemlemeler.Id = 6;
             btnYemlemeler.Name = "btnYemlemeler";
             btnYemlemeler.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            //
+            // btnLaktasyonlar
+            //
+            btnLaktasyonlar.Caption = "Laktasyonlar";
+            btnLaktasyonlar.Id = 18;
+            btnLaktasyonlar.Name = "btnLaktasyonlar";
+            btnLaktasyonlar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             //
             // btnSutKayitlari
             //
@@ -245,6 +253,7 @@
             //
             // grpSut
             //
+            grpSut.ItemLinks.Add(btnLaktasyonlar);
             grpSut.ItemLinks.Add(btnSutKayitlari);
             grpSut.Name = "grpSut";
             grpSut.Text = "Süt Takibi";
@@ -330,6 +339,7 @@
 
         private DevExpress.XtraBars.Ribbon.RibbonPage pageSut;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpSut;
+        private DevExpress.XtraBars.BarButtonItem btnLaktasyonlar;
         private DevExpress.XtraBars.BarButtonItem btnSutKayitlari;
         private DevExpress.XtraBars.BarButtonItem btnYemler;
         private DevExpress.XtraBars.BarButtonItem btnRasyonlar;

@@ -268,6 +268,40 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Laktasyon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Baslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("Bitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("KuruDonemGun")
+                        .HasColumnType("int");
+
+                    b.Property<int>("No")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HayvanId", "No")
+                        .IsUnique();
+
+                    b.ToTable("Laktasyonlar");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.Padok", b =>
                 {
                     b.Property<int>("Id")
@@ -419,19 +453,18 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("AksamLt")
+                    b.Property<decimal>("GunlukVerimLt")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("HayvanId")
                         .HasColumnType("int");
 
+                    b.Property<int>("LaktasyonId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
-
-                    b.Property<decimal>("SabahLt")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
@@ -439,6 +472,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("HayvanId");
+
+                    b.HasIndex("LaktasyonId");
 
                     b.ToTable("SutKayitlari");
                 });
@@ -681,6 +716,17 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("HayvanTuru");
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Laktasyon", b =>
+                {
+                    b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
+                        .WithMany("Laktasyonlar")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hayvan");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.RasyonDetay", b =>
                 {
                     b.HasOne("VeterinerCiftlik.Entities.Rasyon", "Rasyon")
@@ -719,7 +765,15 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("VeterinerCiftlik.Entities.Laktasyon", "Laktasyon")
+                        .WithMany("SutKayitlari")
+                        .HasForeignKey("LaktasyonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Hayvan");
+
+                    b.Navigation("Laktasyon");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Tartim", b =>
@@ -786,6 +840,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
                     b.Navigation("GrupGecmisleri");
 
+                    b.Navigation("Laktasyonlar");
+
                     b.Navigation("SaglikKayitlari");
 
                     b.Navigation("SutKayitlari");
@@ -802,6 +858,11 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("Gruplar");
 
                     b.Navigation("Hayvanlar");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Laktasyon", b =>
+                {
+                    b.Navigation("SutKayitlari");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Padok", b =>

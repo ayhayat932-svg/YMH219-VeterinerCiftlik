@@ -3,7 +3,10 @@ using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
-/// <summary>Son günün sütü, önceki kayıtların ortalamasından belirgin düşükse uyarır (mastitis gibi sorunların erken işareti olabilir).</summary>
+/// <summary>
+/// Son günün sütü, önceki kayıtların ortalamasından belirgin düşükse uyarır (mastitis gibi sorunların erken işareti olabilir).
+/// Sadece aynı laktasyonun kayıtları karşılaştırılır: yeni laktasyonun ilk günleri eski laktasyonun sonuyla kıyaslanmaz.
+/// </summary>
 public class SutDususuKurali : UyariKurali
 {
     public override UyariTuru Tur => UyariTuru.SutDusus;
@@ -24,18 +27,22 @@ public class SutDususuKurali : UyariKurali
             if ((veri.Bugun - son.Tarih.Date).Days > UyariEsikleri.SutGuncellikGunu)
                 continue;
 
+            kayitlar = kayitlar.Where(s => s.LaktasyonId == son.LaktasyonId).ToList();
+            if (kayitlar.Count < UyariEsikleri.SutEnAzKayit + 1)
+                continue; // Bu laktasyonda henüz yeterli kayıt yok.
+
             List<SutKaydi> onceki = kayitlar.SkipLast(1).TakeLast(UyariEsikleri.SutKarsilastirmaKayit).ToList();
-            decimal ortalama = onceki.Average(s => s.ToplamLt);
+            decimal ortalama = onceki.Average(s => s.GunlukVerimLt);
             if (ortalama == 0)
                 continue;
 
-            decimal dusus = (ortalama - son.ToplamLt) / ortalama;
+            decimal dusus = (ortalama - son.GunlukVerimLt) / ortalama;
             if (dusus < UyariEsikleri.SutDususOrani)
                 continue;
 
             yield return HayvanUyarisi(hayvan,
                 dusus >= UyariEsikleri.SutDususYuksekOran ? OnemDerecesi.Yuksek : OnemDerecesi.Orta,
-                $"{hayvan.KupeNo}: {son.Tarih:dd.MM.yyyy} süt {son.ToplamLt:n1} lt; önceki {onceki.Count} kaydın ortalaması " +
+                $"{hayvan.KupeNo}: {son.Tarih:dd.MM.yyyy} süt {son.GunlukVerimLt:n1} lt; önceki {onceki.Count} kaydın ortalaması " +
                 $"{ortalama:n1} lt (%{dusus * 100:n0} düşüş).");
         }
     }
