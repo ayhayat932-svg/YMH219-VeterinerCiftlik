@@ -9,7 +9,7 @@ namespace VeterinerCiftlik.UI;
 
 /// <summary>
 /// Hayvan listesi. Üstteki "Kategori" seçimiyle sadece o kategorideki kayıtlar listelenir ve
-/// sütunlar kategoriye uyar (kanatlıda "Sürü Adı" ve "Adet", atta "Adı"...).
+/// sütunlar kategoriye uyar (kanatlıda "Kümes / Sürü" ve "Adet", atta "Adı"...).
 /// Kategori seçiliyken "Yeni" o kategoride kayıt açar.
 /// </summary>
 public class HayvanListeForm : ListeFormTemel

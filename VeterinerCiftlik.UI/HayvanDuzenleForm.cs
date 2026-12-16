@@ -7,7 +7,7 @@ namespace VeterinerCiftlik.UI;
 
 /// <summary>
 /// Hayvan kaydı. Önce kategori seçilir, form ona göre şekil alır:
-/// büyükbaş / küçükbaş tek tek küpe numarasıyla, at adıyla, kanatlılar sürü olarak (sürü adı + adet) kaydedilir.
+/// büyükbaş / küçükbaş tek tek küpe numarasıyla, at adıyla, kanatlılar sürü olarak (kümes / sürü adı + adet) kaydedilir.
 /// </summary>
 public partial class HayvanDuzenleForm : DuzenlemeFormTemel
 {
@@ -95,7 +95,7 @@ public partial class HayvanDuzenleForm : DuzenlemeFormTemel
     protected override void Kaydet(BaseEntity kayit) => _servis.Kaydet((Hayvan)kayit);
 
     /// <summary>
-    /// Kategoriye göre: tür listesi daralır, kimlik alanının adı değişir (Küpe No / Adı / Sürü Adı),
+    /// Kategoriye göre: tür listesi daralır, kimlik alanının adı değişir (Küpe No / Adı / Kümes / Sürü),
     /// adet sadece kanatlıda, anne sadece kanatlı dışında görünür.
     /// </summary>
     private void FormuKategoriyeGoreDuzenle()

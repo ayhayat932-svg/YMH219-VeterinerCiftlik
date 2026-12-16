@@ -8,10 +8,10 @@ public static class HayvanKategorisiUzantilari
     /// </summary>
     public static bool SuruOlarakTutulurMu(this HayvanKategorisi kategori) => kategori == HayvanKategorisi.Kanatli;
 
-    /// <summary>Hayvan.KupeNo alanının bu kategorideki adı: Küpe No, Adı ya da Sürü Adı.</summary>
+    /// <summary>Hayvan.KupeNo alanının bu kategorideki adı: Küpe No, Adı ya da Kümes / Sürü.</summary>
     public static string KimlikEtiketi(this HayvanKategorisi kategori) => kategori switch
     {
-        HayvanKategorisi.Kanatli => "Sürü Adı",
+        HayvanKategorisi.Kanatli => "Kümes / Sürü",
         HayvanKategorisi.TekTirnakli => "Adı",
         _ => "Küpe No"
     };

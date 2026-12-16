@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -9,10 +11,17 @@ public class TartimServisi : BaseServis<Tartim>
     /// Tartımlar, her biri için önceki tartıma göre günlük canlı ağırlık artışı hesaplanmış olarak gelir.
     /// Hayvanın ilk tartımı, çiftliğe giriş kilosu ve tarihiyle karşılaştırılır.
     /// </summary>
-    public override List<Tartim> Listele()
+    public override List<Tartim> Listele() => ArtislaListele(null);
+
+    /// <summary>Bir hayvan kategorisindeki tartımlar (tartım ekranındaki kategori filtresi).</summary>
+    public List<Tartim> KategoriyeGoreListele(HayvanKategorisi kategori) =>
+        ArtislaListele(t => t.Hayvan.HayvanTuru.Kategori == kategori);
+
+    private static List<Tartim> ArtislaListele(Expression<Func<Tartim, bool>>? filtre)
     {
         using var isBirimi = new IsBirimi();
-        List<Tartim> tartimlar = isBirimi.Repo<Tartim>().Listele(null, t => t.Hayvan);
+        // Artış hayvanın kendi tartımları arasında hesaplandığı için filtre hayvan bazında olmalı (kategori gibi).
+        List<Tartim> tartimlar = isBirimi.Repo<Tartim>().Listele(filtre, t => t.Hayvan);
 
         foreach (var hayvaninTartimlari in tartimlar.GroupBy(t => t.HayvanId))
         {
