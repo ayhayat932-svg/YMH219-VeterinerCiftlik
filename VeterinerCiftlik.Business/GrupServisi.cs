@@ -35,7 +35,7 @@ public class GrupServisi : BaseServis<Grup>
     }
 
     private protected override string SilinememeNedeni =>
-        "bu grupta hayvan var ya da gruba ait geçmiş / yemleme kaydı bulunuyor.";
+        "bu grupta hayvan var ya da gruba ait geçmiş, yemleme ya da sağlık kaydı bulunuyor.";
 
     private protected override void KurallariDenetle(IIsBirimi isBirimi, Grup yeni, Grup? eski)
     {

@@ -87,7 +87,8 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Besi takibi: tartım (günlük canlı ağırlık artışı), yemleme (stoktan düşme)
 - [x] Süt takibi: ayrı "Süt" sekmesi; laktasyonlar (kaçıncı laktasyon, başlangıç, bitiş, kuru dönem, ortalama günlük verim) ve laktasyona bağlı günlük verim; sadece büyükbaş ve küçükbaş dişiler
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
-- [x] Sağlık ve aşı takibi: kategori → küpe no / kümes / ad seçilerek sağlık kayıtları, aşı kayıtları (kümeste "verilen ilaç") ve sonraki doz durumu (geciken / yaklaşan)
+- [x] Sağlık ve aşı takibi: kategori → küpe no / kümes / ad seçilerek sağlık kayıtları (olay anındaki grubuyla), aşı kayıtları (kümeste "verilen ilaç") ve sonraki doz durumu (geciken / yaklaşan)
+- [x] Tohumlama (büyükbaş): suni tohumlama / doğal aşım, boğa / sperma, gebelik kontrolü ve sonucu, beklenen doğum tarihi (+283 gün); gebe ineğe doğumdan önce yeni tohumlama girilemez
 - [x] Uyarı sistemi: kural tabanlı uyarılar (kilo kaybı, düşük verim, aşı gecikmesi, eksik yemleme, süt düşüşü)
 - [x] Yapay zeka altyapısı (`IYapayZekaServisi`: Gemini ve Claude) ve Veteriner Asistanı sohbet ekranı
 - [x] Uyarılara yapay zeka yorumu (açılışta otomatik, her uyarının altında)

@@ -31,6 +31,7 @@ public class VeterinerCiftlikContext : DbContext
     // ---- Sağlık ----
     public DbSet<SaglikKaydi> SaglikKayitlari => Set<SaglikKaydi>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
+    public DbSet<Tohumlama> Tohumlamalar => Set<Tohumlama>();
 
     // ---- Yapay zeka ----
     public DbSet<Uyari> Uyarilar => Set<Uyari>();
@@ -79,6 +80,8 @@ public class VeterinerCiftlikContext : DbContext
         modelBuilder.Entity<AsiKaydi>().Property(x => x.AsiAdi).HasMaxLength(100);
         modelBuilder.Entity<SaglikKaydi>().Property(x => x.Belirti).HasMaxLength(500);
         modelBuilder.Entity<Uyari>().Property(x => x.Mesaj).HasMaxLength(500);
+        modelBuilder.Entity<Tohumlama>().Property(x => x.BogaSperma).HasMaxLength(100);
+        modelBuilder.Entity<Tohumlama>().Property(x => x.Tohumlayan).HasMaxLength(100);
 
         // Aynı tür adı ve yem adı iki kez girilmesin.
         modelBuilder.Entity<HayvanTuru>().HasIndex(x => x.Ad).IsUnique();

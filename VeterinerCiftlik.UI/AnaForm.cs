@@ -38,6 +38,7 @@ public partial class AnaForm : RibbonForm
             [btnBesiPerformansi] = FormAc<BesiPerformansForm>,
             [btnSaglikKayitlari] = FormAc<SaglikKaydiListeForm>,
             [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>,
+            [btnTohumlamalar] = FormAc<TohumlamaListeForm>,
             [btnUyarilar] = UyarilariAc,
             [btnAsistan] = FormAc<AsistanForm>,
             [btnRaporlar] = FormAc<AIRaporlariForm>
@@ -168,6 +169,7 @@ public partial class AnaForm : RibbonForm
 
         IkonAta(btnSaglikKayitlari, "business objects/bo_attention");
         IkonAta(btnAsiKayitlari, "scheduling/calendar");
+        IkonAta(btnTohumlamalar, "scheduling/monthview");
 
         IkonAta(btnAsistan, "icon builder/actions_comment");
         IkonAta(btnUyarilar, "icon builder/actions_bell");

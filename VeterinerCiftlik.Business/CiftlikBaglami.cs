@@ -172,6 +172,12 @@ public static class CiftlikBaglami
         m.AppendLine("Aşılar: " + (asilar.Count == 0 ? "kayıt yok" : string.Join("; ", asilar.Select(a =>
             $"{a.Tarih:dd.MM.yy} {a.AsiAdi}" + (a.SonrakiAsiTarihi is DateTime s ? $" (sonraki {s:dd.MM.yy})" : "")))));
 
+        var tohumlamalar = isBirimi.Repo<Tohumlama>().Listele(t => t.HayvanId == id).OrderBy(t => t.Tarih).ToList();
+        if (tohumlamalar.Count > 0)
+            m.AppendLine("Tohumlamalar: " + string.Join("; ", tohumlamalar.Select(t =>
+                $"{t.Tarih:dd.MM.yy} {Enum(t.Yontem)} - {t.Durum}" +
+                (t.GebelikSonucu == GebelikSonucu.Gebe ? $" (beklenen doğum {t.BeklenenDogum:dd.MM.yy})" : ""))));
+
         var laktasyonlar = new LaktasyonServisi().HayvanaGoreListele(id);
         if (laktasyonlar.Count > 0)
             m.AppendLine("Laktasyonlar: " + string.Join("; ", laktasyonlar.Select(l =>

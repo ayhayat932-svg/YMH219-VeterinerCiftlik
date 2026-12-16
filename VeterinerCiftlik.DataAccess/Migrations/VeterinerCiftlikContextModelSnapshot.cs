@@ -394,6 +394,9 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("GrupId")
+                        .HasColumnType("int");
+
                     b.Property<int>("HayvanId")
                         .HasColumnType("int");
 
@@ -413,6 +416,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GrupId");
 
                     b.HasIndex("HayvanId");
 
@@ -504,6 +509,47 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.HasIndex("HayvanId");
 
                     b.ToTable("Tartimlar");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Tohumlama", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BogaSperma")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("GebelikKontrolTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GebelikSonucu")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Tohumlayan")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Yontem")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HayvanId");
+
+                    b.ToTable("Tohumlamalar");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Uyari", b =>
@@ -748,11 +794,18 @@ namespace VeterinerCiftlik.DataAccess.Migrations
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.SaglikKaydi", b =>
                 {
+                    b.HasOne("VeterinerCiftlik.Entities.Grup", "Grup")
+                        .WithMany()
+                        .HasForeignKey("GrupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
                         .WithMany("SaglikKayitlari")
                         .HasForeignKey("HayvanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Grup");
 
                     b.Navigation("Hayvan");
                 });
@@ -780,6 +833,17 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                 {
                     b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
                         .WithMany("Tartimlar")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hayvan");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Tohumlama", b =>
+                {
+                    b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
+                        .WithMany("Tohumlamalar")
                         .HasForeignKey("HayvanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -847,6 +911,8 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("SutKayitlari");
 
                     b.Navigation("Tartimlar");
+
+                    b.Navigation("Tohumlamalar");
 
                     b.Navigation("Uyarilar");
 

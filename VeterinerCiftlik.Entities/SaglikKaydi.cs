@@ -1,6 +1,6 @@
 namespace VeterinerCiftlik.Entities;
 
-/// <summary>Veterinerin bir hayvan için girdiği muayene / tedavi kaydı.</summary>
+/// <summary>Veterinerin bir hayvan için girdiği muayene / tedavi kaydı; olay anındaki grubuyla.</summary>
 public class SaglikKaydi : BaseEntity
 {
     private DateTime _tarih = DateTime.Today;
@@ -22,6 +22,13 @@ public class SaglikKaydi : BaseEntity
 
     public int HayvanId { get; set; }
     public Hayvan Hayvan { get; set; } = null!;
+
+    /// <summary>
+    /// Olay anında hayvanın bulunduğu grup (bilgi amaçlı). Formda o tarihteki grup önerilir,
+    /// kullanıcı değiştirebilir ya da boş bırakabilir.
+    /// </summary>
+    public int? GrupId { get; set; }
+    public Grup? Grup { get; set; }
 
     /// <summary>Gözlenen şikâyet (iştahsızlık, topallık...). Zorunlu.</summary>
     public string Belirti

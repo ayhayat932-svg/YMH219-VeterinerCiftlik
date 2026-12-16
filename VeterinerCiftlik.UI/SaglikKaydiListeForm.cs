@@ -5,7 +5,7 @@ namespace VeterinerCiftlik.UI;
 
 /// <summary>
 /// Sağlık kayıtları: kategori → küpe no / kümes / ad seçilir, altta o hayvanın sağlık kayıtları listelenir
-/// (akış <see cref="HayvanSecimliListeFormTemel"/>'de). Tüm kategoriler.
+/// (akış <see cref="HayvanSecimliListeFormTemel"/>'de). Tüm kategoriler; Grup sütunu olay anındaki grubu gösterir.
 /// </summary>
 public class SaglikKaydiListeForm : HayvanSecimliListeFormTemel
 {
@@ -15,6 +15,7 @@ public class SaglikKaydiListeForm : HayvanSecimliListeFormTemel
     {
         Text = "Sağlık Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
+        SutunEkle("Grup.Ad", "Grup");
         SutunEkle("Belirti", "Belirti");
         SutunEkle("Teshis", "Teşhis");
         SutunEkle("Tedavi", "Tedavi");

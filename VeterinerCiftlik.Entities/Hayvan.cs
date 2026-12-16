@@ -96,6 +96,7 @@ public class Hayvan : BaseEntity
     public ICollection<GrupGecmisi> GrupGecmisleri { get; set; } = new List<GrupGecmisi>();
     public ICollection<Tartim> Tartimlar { get; set; } = new List<Tartim>();
     public ICollection<Laktasyon> Laktasyonlar { get; set; } = new List<Laktasyon>();
+    public ICollection<Tohumlama> Tohumlamalar { get; set; } = new List<Tohumlama>();
     public ICollection<SutKaydi> SutKayitlari { get; set; } = new List<SutKaydi>();
     public ICollection<SaglikKaydi> SaglikKayitlari { get; set; } = new List<SaglikKaydi>();
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
