@@ -3,24 +3,30 @@ using VeterinerCiftlik.Entities;
 
 namespace VeterinerCiftlik.UI;
 
-public class SaglikKaydiListeForm : ListeFormTemel
+/// <summary>
+/// Sağlık kayıtları: kategori → küpe no / kümes / ad seçilir, altta o hayvanın sağlık kayıtları listelenir
+/// (akış <see cref="HayvanSecimliListeFormTemel"/>'de). Tüm kategoriler.
+/// </summary>
+public class SaglikKaydiListeForm : HayvanSecimliListeFormTemel
 {
     private readonly SaglikKaydiServisi _servis = new();
 
-    public SaglikKaydiListeForm()
+    public SaglikKaydiListeForm() : base(kategoriler: null)
     {
         Text = "Sağlık Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("Belirti", "Belirti");
         SutunEkle("Teshis", "Teşhis");
         SutunEkle("Tedavi", "Tedavi");
         SutunEkle("Not", "Not");
     }
 
-    protected override IReadOnlyList<BaseEntity> VerileriGetir() => _servis.Listele();
+    protected override string KayitlarAdi => "Sağlık kayıtlarını";
 
-    protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) => new SaglikKaydiDuzenleForm(kayitId);
+    protected override IReadOnlyList<BaseEntity> HayvaninKayitlari(int hayvanId) => _servis.HayvanaGoreListele(hayvanId);
+
+    protected override DuzenlemeFormTemel HayvanFormuOlustur(int? kayitId, int? hayvanId) =>
+        new SaglikKaydiDuzenleForm(kayitId, hayvanId);
 
     protected override void KaydiSil(int id) => _servis.Sil(id);
 }

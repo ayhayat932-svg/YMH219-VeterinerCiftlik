@@ -16,6 +16,13 @@ public static class HayvanKategorisiUzantilari
         _ => "Küpe No"
     };
 
+    /// <summary>
+    /// Aşı kaydındaki "aşı adı" alanının bu kategorideki adı: kümeste tek tek aşı değil,
+    /// suya / yeme katılan ilaç verildiği için "Verilen İlaç".
+    /// </summary>
+    public static string AsiEtiketi(this HayvanKategorisi kategori) =>
+        kategori == HayvanKategorisi.Kanatli ? "Verilen İlaç" : "Aşı";
+
     /// <summary>Büyükbaş ve küçükbaşta kimlik bir küpe numarasıdır (büyük harfle saklanır).</summary>
     public static bool KupeliMi(this HayvanKategorisi kategori) =>
         kategori is HayvanKategorisi.Buyukbas or HayvanKategorisi.Kucukbas;

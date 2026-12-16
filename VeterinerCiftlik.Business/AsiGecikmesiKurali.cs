@@ -22,9 +22,10 @@ public class AsiGecikmesiKurali : UyariKurali
                 continue; // Satılmış / ölmüş hayvan.
 
             int gecikme = -asi.KalanGun!.Value;
+            string ne = hayvan.HayvanTuru?.Kategori == HayvanKategorisi.Kanatli ? "ilacının" : "aşısının";
             yield return HayvanUyarisi(hayvan,
                 gecikme > UyariEsikleri.AsiGecikmesiYuksekGun ? OnemDerecesi.Yuksek : OnemDerecesi.Orta,
-                $"{hayvan.KupeNo}: {asi.AsiAdi} aşısının sonraki dozu {asi.SonrakiAsiTarihi:dd.MM.yyyy} tarihindeydi " +
+                $"{hayvan.KupeNo}: {asi.AsiAdi} {ne} sonraki dozu {asi.SonrakiAsiTarihi:dd.MM.yyyy} tarihindeydi " +
                 $"({gecikme} gün gecikti).");
         }
     }

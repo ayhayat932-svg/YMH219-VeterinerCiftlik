@@ -14,6 +14,16 @@ public class SaglikKaydiServisi : BaseServis<SaglikKaydi>
             .ToList();
     }
 
+    /// <summary>Bir hayvanın (ya da sürünün) sağlık kayıtları; sağlık ekranında küpe no / kümes / ad seçilince.</summary>
+    public List<SaglikKaydi> HayvanaGoreListele(int hayvanId)
+    {
+        using var isBirimi = new IsBirimi();
+        return isBirimi.Repo<SaglikKaydi>()
+            .Listele(s => s.HayvanId == hayvanId, s => s.Hayvan)
+            .OrderByDescending(s => s.Tarih)
+            .ToList();
+    }
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     // Belirti zorunluluğu ve uzunluklar entity'de denetlenir; burada hayvan ve tarih kuralları.

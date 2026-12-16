@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
 using VeterinerCiftlik.Entities.Enums;
@@ -13,8 +14,20 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
     public override List<AsiKaydi> Listele()
     {
         using var isBirimi = new IsBirimi();
-        List<AsiKaydi> kayitlar = isBirimi.Repo<AsiKaydi>().Listele(null, a => a.Hayvan);
+        return DozlariHesapla(isBirimi.Repo<AsiKaydi>().Listele(null, a => a.Hayvan))
+            .OrderByDescending(a => a.Tarih).ThenBy(a => a.Hayvan.KupeNo).ToList();
+    }
 
+    /// <summary>Bir hayvanın (ya da kümesin) aşı / ilaç kayıtları, sonraki doz durumuyla.</summary>
+    public List<AsiKaydi> HayvanaGoreListele(int hayvanId)
+    {
+        using var isBirimi = new IsBirimi();
+        return DozlariHesapla(isBirimi.Repo<AsiKaydi>().Listele(a => a.HayvanId == hayvanId, a => a.Hayvan))
+            .OrderByDescending(a => a.Tarih).ToList();
+    }
+
+    private static List<AsiKaydi> DozlariHesapla(List<AsiKaydi> kayitlar)
+    {
         // Aynı hayvana aynı aşının dozları sırayla değerlendirilir: sonraki doz yapıldıysa önceki kapanmıştır.
         foreach (var dozlar in kayitlar.GroupBy(a => (a.HayvanId, Asi: a.AsiAdi.ToUpperInvariant())))
         {
@@ -42,7 +55,7 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
             }
         }
 
-        return kayitlar.OrderByDescending(a => a.Tarih).ThenBy(a => a.Hayvan.KupeNo).ToList();
+        return kayitlar;
     }
 
     /// <summary>
@@ -55,16 +68,24 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
             .OrderBy(a => a.KalanGun)
             .ToList();
 
-    /// <summary>Daha önce girilmiş aşı adları (formda otomatik tamamlama için).</summary>
-    public List<string> AsiAdlari()
+    /// <summary>
+    /// Daha önce girilmiş aşı / ilaç adları (formda otomatik tamamlama için). Kategori verilirse sadece o
+    /// kategoride kullanılanlar gelir: kümes formunda sığır aşıları, sığır formunda kümes ilaçları önerilmez.
+    /// </summary>
+    public List<string> AsiAdlari(HayvanKategorisi? kategori = null)
     {
         using var isBirimi = new IsBirimi();
-        return isBirimi.Repo<AsiKaydi>().Listele().Select(a => a.AsiAdi).Distinct(StringComparer.CurrentCultureIgnoreCase).Order().ToList();
+        Expression<Func<AsiKaydi, bool>>? filtre = null;
+        if (kategori is HayvanKategorisi k)
+            filtre = a => a.Hayvan.HayvanTuru.Kategori == k;
+        return isBirimi.Repo<AsiKaydi>()
+            .Listele(filtre)
+            .Select(a => a.AsiAdi).Distinct(StringComparer.CurrentCultureIgnoreCase).Order().ToList();
     }
 
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
-    private protected override string AyniKayitMesaji(AsiKaydi kayit) => "Bu hayvana o gün bu aşı zaten girilmiş.";
+    private protected override string AyniKayitMesaji(AsiKaydi kayit) => $"Bu hayvana o gün {kayit.AsiAdi} zaten girilmiş.";
 
     private protected override void KurallariDenetle(IIsBirimi isBirimi, AsiKaydi yeni, AsiKaydi? eski)
     {
