@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
-using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -13,14 +12,13 @@ public class TartimServisi : BaseServis<Tartim>
     /// </summary>
     public override List<Tartim> Listele() => ArtislaListele(null);
 
-    /// <summary>Bir hayvan kategorisindeki tartımlar (tartım ekranındaki kategori filtresi).</summary>
-    public List<Tartim> KategoriyeGoreListele(HayvanKategorisi kategori) =>
-        ArtislaListele(t => t.Hayvan.HayvanTuru.Kategori == kategori);
+    /// <summary>Bir hayvanın (ya da kanatlı sürünün) tartımları; tartım ekranında küpe no / kümes / ad seçilince.</summary>
+    public List<Tartim> HayvanaGoreListele(int hayvanId) => ArtislaListele(t => t.HayvanId == hayvanId);
 
     private static List<Tartim> ArtislaListele(Expression<Func<Tartim, bool>>? filtre)
     {
         using var isBirimi = new IsBirimi();
-        // Artış hayvanın kendi tartımları arasında hesaplandığı için filtre hayvan bazında olmalı (kategori gibi).
+        // Artış hayvanın kendi tartımları arasında hesaplandığı için filtre hayvan bazında olmalı.
         List<Tartim> tartimlar = isBirimi.Repo<Tartim>().Listele(filtre, t => t.Hayvan);
 
         foreach (var hayvaninTartimlari in tartimlar.GroupBy(t => t.HayvanId))

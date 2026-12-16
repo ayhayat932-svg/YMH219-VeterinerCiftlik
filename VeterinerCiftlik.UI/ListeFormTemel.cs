@@ -36,19 +36,54 @@ public partial class ListeFormTemel : XtraForm
     protected DevExpress.XtraGrid.Views.Grid.GridView Grid => gridView;
 
     /// <summary>
-    /// Butonların sağına bir kontrol (ör. filtre) ekler: "etiket: [kontrol]".
-    /// Alt sınıf filtre değişince <see cref="Yenile"/> çağırır.
+    /// Butonların sağına (birden çok çağrılırsa bir öncekinin sağına) bir kontrol ekler: "etiket: [kontrol]".
+    /// Alt sınıf filtre değişince <see cref="Yenile"/> çağırır. Etiket, gizlenip gösterilebilsin diye döner.
     /// </summary>
-    protected void UstPaneleEkle(string etiket, Control kontrol, int genislik = 220)
+    protected LabelControl UstPaneleEkle(string etiket, Control kontrol, int genislik = 220)
     {
-        int x = btnYenile.Right + 30;
+        int x = (pnlUst.Controls.Count > 4 ? pnlUst.Controls[^1].Right : btnYenile.Right) + 30;
         var lbl = new LabelControl { Text = etiket, AutoSizeMode = LabelAutoSizeMode.Default };
         pnlUst.Controls.Add(lbl);
         lbl.Location = new Point(x, (pnlUst.Height - lbl.Height) / 2);
 
         kontrol.Width = genislik;
         pnlUst.Controls.Add(kontrol);
+        // Etiket metni sonradan uzayabilir (ör. "Küpe No:" → "Kümes / Sürü:"); kontrol yine de etiketin yanında dursun.
+        lbl.SizeChanged += (_, _) => kontrol.Left = lbl.Right + 8;
         kontrol.Location = new Point(lbl.Right + 8, (pnlUst.Height - kontrol.Height) / 2);
+        return lbl;
+    }
+
+    /// <summary>"Yeni" butonu ne zaman açık olsun (ör. tartımda önce hayvan seçilmeli).</summary>
+    protected virtual bool YeniEklenebilir => true;
+
+    private LabelControl? _lblBilgi;
+
+    /// <summary>
+    /// Liste yerine ortada bir yönlendirme yazısı gösterir (ör. "Önce kategori seçin.").
+    /// <paramref name="bilgi"/> null ise liste görünür.
+    /// </summary>
+    protected void ListeYerineBilgiGoster(string? bilgi)
+    {
+        if (_lblBilgi is null)
+        {
+            _lblBilgi = new LabelControl
+            {
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Dock = DockStyle.Fill,
+                Visible = false
+            };
+            _lblBilgi.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            _lblBilgi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            _lblBilgi.Appearance.Font = new Font(Font.FontFamily, 11f);
+            _lblBilgi.Appearance.ForeColor = Color.DimGray;
+            Controls.Add(_lblBilgi);
+            _lblBilgi.BringToFront(); // Üst panelden sonra yerleşsin, onu kapatmasın.
+        }
+
+        _lblBilgi.Text = bilgi;
+        _lblBilgi.Visible = bilgi is not null;
+        gridControl.Visible = bilgi is null;
     }
 
     /// <summary>Filtre gibi ekran içi değişikliklerden sonra listeyi yeniden yükler.</summary>
@@ -138,6 +173,7 @@ public partial class ListeFormTemel : XtraForm
     private void ButonlariGuncelle()
     {
         bool seciliVar = SeciliKayit is not null;
+        btnYeni.Enabled = YeniEklenebilir;
         btnDuzenle.Enabled = seciliVar;
         btnSil.Enabled = seciliVar;
     }
