@@ -1,4 +1,4 @@
-namespace VeterinerCiftlik.UI
+﻿namespace VeterinerCiftlik.UI
 {
     partial class AnaForm
     {
@@ -53,6 +53,8 @@ namespace VeterinerCiftlik.UI
             grpBesiTakibi = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpYemRasyon = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpAnaliz = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            pageSut = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            grpSut = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageSaglik = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpSaglik = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageYapayZeka = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -70,7 +72,7 @@ namespace VeterinerCiftlik.UI
             ribbon.Location = new System.Drawing.Point(0, 0);
             ribbon.MaxItemId = 18;
             ribbon.Name = "ribbon";
-            ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSaglik, pageYapayZeka });
+            ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSut, pageSaglik, pageYapayZeka });
             ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
             ribbon.Size = new System.Drawing.Size(1200, 158);
             ribbon.StatusBar = ribbonStatusBar;
@@ -219,7 +221,6 @@ namespace VeterinerCiftlik.UI
             //
             grpBesiTakibi.ItemLinks.Add(btnTartimlar);
             grpBesiTakibi.ItemLinks.Add(btnYemlemeler);
-            grpBesiTakibi.ItemLinks.Add(btnSutKayitlari);
             grpBesiTakibi.Name = "grpBesiTakibi";
             grpBesiTakibi.Text = "Besi Takibi";
             //
@@ -235,6 +236,18 @@ namespace VeterinerCiftlik.UI
             grpAnaliz.ItemLinks.Add(btnBesiPerformansi);
             grpAnaliz.Name = "grpAnaliz";
             grpAnaliz.Text = "Analiz";
+            //
+            // pageSut
+            //
+            pageSut.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpSut });
+            pageSut.Name = "pageSut";
+            pageSut.Text = "Süt";
+            //
+            // grpSut
+            //
+            grpSut.ItemLinks.Add(btnSutKayitlari);
+            grpSut.Name = "grpSut";
+            grpSut.Text = "Süt Takibi";
             //
             // pageSaglik
             //
@@ -314,6 +327,9 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpYemRasyon;
         private DevExpress.XtraBars.BarButtonItem btnTartimlar;
         private DevExpress.XtraBars.BarButtonItem btnYemlemeler;
+
+        private DevExpress.XtraBars.Ribbon.RibbonPage pageSut;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpSut;
         private DevExpress.XtraBars.BarButtonItem btnSutKayitlari;
         private DevExpress.XtraBars.BarButtonItem btnYemler;
         private DevExpress.XtraBars.BarButtonItem btnRasyonlar;
