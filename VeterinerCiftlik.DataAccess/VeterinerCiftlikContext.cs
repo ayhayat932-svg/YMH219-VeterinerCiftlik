@@ -32,6 +32,9 @@ public class VeterinerCiftlikContext : DbContext
     public DbSet<SaglikKaydi> SaglikKayitlari => Set<SaglikKaydi>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Tohumlama> Tohumlamalar => Set<Tohumlama>();
+    public DbSet<AsiProgrami> AsiProgramlari => Set<AsiProgrami>();
+    public DbSet<AsiHatirlatmasi> AsiHatirlatmalari => Set<AsiHatirlatmasi>();
+    public DbSet<AsiHatirlatmaKalemi> AsiHatirlatmaKalemleri => Set<AsiHatirlatmaKalemi>();
 
     // ---- Yapay zeka ----
     public DbSet<Uyari> Uyarilar => Set<Uyari>();
@@ -89,6 +92,16 @@ public class VeterinerCiftlikContext : DbContext
 
         // Bir hayvanın aynı numaralı iki laktasyonu olamaz (ör. iki tane "2. laktasyon").
         modelBuilder.Entity<Laktasyon>().HasIndex(x => new { x.HayvanId, x.No }).IsUnique();
+
+        // Aşı programı ve hatırlatmaları: bir türde aynı aşı iki kez programlanmaz,
+        // aynı hayvanın aynı aşısı aynı tarih için iki kez hatırlatılmaz.
+        modelBuilder.Entity<AsiProgrami>().Property(x => x.AsiAdi).HasMaxLength(100);
+        modelBuilder.Entity<AsiProgrami>().HasIndex(x => new { x.HayvanTuruId, x.AsiAdi }).IsUnique();
+        modelBuilder.Entity<AsiHatirlatmasi>().Property(x => x.CiftciMesaji).HasMaxLength(4000);
+        modelBuilder.Entity<AsiHatirlatmasi>().Property(x => x.VeterinerMesaji).HasMaxLength(4000);
+        modelBuilder.Entity<AsiHatirlatmasi>().Property(x => x.EpostaDurumu).HasMaxLength(500);
+        modelBuilder.Entity<AsiHatirlatmaKalemi>().Property(x => x.AsiAdi).HasMaxLength(100);
+        modelBuilder.Entity<AsiHatirlatmaKalemi>().HasIndex(x => new { x.HayvanId, x.AsiAdi, x.PlanlananTarih }).IsUnique();
 
         // ---- Başlangıç verisi (seed) ----
         // Migration ile birlikte eklenir. Tarih sabit olmalı: DateTime.Now yazılsaydı

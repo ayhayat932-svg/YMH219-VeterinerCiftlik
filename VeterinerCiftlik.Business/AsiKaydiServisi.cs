@@ -22,7 +22,7 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
             .OrderByDescending(a => a.Tarih).ToList();
     }
     /// <summary>
-    /// Daha önce girilmiş aşı / ilaç adları (formda otomatik tamamlama için). Kategori verilirse sadece o
+    /// Daha önce girilmiş aşı / ilaç adları ve aşı programındaki aşılar (formda otomatik tamamlama için). Kategori verilirse sadece o
     /// kategoride kullanılanlar gelir: kümes formunda sığır aşıları, sığır formunda kümes ilaçları önerilmez.
     /// </summary>
     public List<string> AsiAdlari(HayvanKategorisi? kategori = null)
@@ -31,9 +31,14 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
         Expression<Func<AsiKaydi, bool>>? filtre = null;
         if (kategori is HayvanKategorisi k)
             filtre = a => a.Hayvan.HayvanTuru.Kategori == k;
-        return isBirimi.Repo<AsiKaydi>()
-            .Listele(filtre)
-            .Select(a => a.AsiAdi).Distinct(StringComparer.CurrentCultureIgnoreCase).Order().ToList();
+        Expression<Func<AsiProgrami, bool>>? programFiltre = null;
+        if (kategori is HayvanKategorisi pk)
+            programFiltre = p => p.HayvanTuru.Kategori == pk;
+
+        // Aşı programındaki adlar önce gelir: "şap" ile "Şap" gibi yazım farkında programdaki yazım önerilir.
+        return isBirimi.Repo<AsiProgrami>().Listele(programFiltre).Select(p => p.AsiAdi)
+            .Concat(isBirimi.Repo<AsiKaydi>().Listele(filtre).Select(a => a.AsiAdi))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase).Order().ToList();
     }
 
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";

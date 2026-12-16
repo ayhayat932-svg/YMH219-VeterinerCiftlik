@@ -73,6 +73,33 @@ normal çalışır, sadece bu özellikler kapalı kalır.
 Yapay zekaya her soruda çiftliğin güncel özeti (sürü, gruplar, besi performansı, süt, sağlık,
 aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntılı geçmişi de eklenir.
 
+### E-posta kurulumu (isteğe bağlı, aşı hatırlatmaları için)
+
+Aşı hatırlatmaları her zaman uygulamada (Sağlık > Aşı Hatırlatmaları ve sağ alttaki bildirim) görünür.
+Çiftçiye ve veterinere e-postayla da gitmesi için `VeterinerCiftlik.UI\appsettings.json` dosyasına
+`appsettings.ornek.json`'daki `"Eposta"` bölümünü kopyalayıp doldurun:
+
+```json
+"Eposta": {
+  "SmtpSunucu": "smtp.gmail.com",
+  "Port": 587,
+  "SslKullan": true,
+  "Kullanici": "gonderen@gmail.com",
+  "Sifre": "UYGULAMA-SIFRESI",
+  "GonderenAdres": "gonderen@gmail.com",
+  "GonderenAdi": "Veteriner Çiftlik",
+  "CiftciAdresi": "ciftci@ornek.com",
+  "VeterinerAdresi": "veteriner@ornek.com",
+  "PickupKlasoru": ""
+}
+```
+
+- Gmail'de normal şifre çalışmaz: Google hesabında 2 adımlı doğrulamayı açıp bir **uygulama şifresi** oluşturun.
+- `PickupKlasoru` doluysa e-postalar gönderilmez, o klasöre `.eml` dosyası olarak yazılır (internetsiz deneme için).
+- Gönderilemeyen e-postalar sonraki kontrolde (saatte bir) tekrar denenir.
+
+> Şifreyi asla `appsettings.ornek.json` dosyasına ya da koda yazmayın.
+
 ## Geliştirme Durumu
 
 - [x] Katmanlı solution yapısı
@@ -88,6 +115,7 @@ aşı ve uyarılar) gönderilir; soruda geçen küpe numaralarının ayrıntıl�
 - [x] Süt takibi: ayrı "Süt" sekmesi; laktasyonlar (kaçıncı laktasyon, başlangıç, bitiş, kuru dönem, ortalama günlük verim) ve laktasyona bağlı günlük verim; sadece büyükbaş ve küçükbaş dişiler
 - [x] Besi performans raporu: günlük artış, yem dönüşüm oranı, Excel'e aktarma, yazdırılabilir XtraReports raporu
 - [x] Sağlık ve aşı takibi: kategori → küpe no / kümes / ad seçilerek sağlık kayıtları (olay anındaki grubuyla), aşı kayıtları (kümeste "verilen ilaç")
+- [x] Aşı programı ve yapay zeka aşı hatırlatmaları: her tür için aşı ve tekrar aralığı (ör. Sığır – Şap – 180 günde bir); aşı tarihine 3 gün kala yapay zeka çiftçiye ve veterinere ayrı bildirim yazar, uygulamada gösterir ve e-postayla gönderir (açılışta ve saatte bir kontrol; aynı aşı iki kez hatırlatılmaz)
 - [x] Tohumlama (büyükbaş): suni tohumlama / doğal aşım, boğa / sperma, gebelik kontrolü ve sonucu, beklenen doğum tarihi (+283 gün); gebe ineğe doğumdan önce yeni tohumlama girilemez
 - [x] Uyarı sistemi: kural tabanlı uyarılar (kilo kaybı, düşük verim, eksik yemleme, süt düşüşü)
 - [x] Yapay zeka altyapısı (`IYapayZekaServisi`: Gemini ve Claude) ve Veteriner Asistanı sohbet ekranı

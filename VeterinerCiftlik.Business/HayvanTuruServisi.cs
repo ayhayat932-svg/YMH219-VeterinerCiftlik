@@ -11,7 +11,7 @@ public class HayvanTuruServisi : BaseServis<HayvanTuru>
         return isBirimi.Repo<HayvanTuru>().Listele().OrderBy(t => t.Ad).ToList();
     }
 
-    private protected override string SilinememeNedeni => "bu türe ait hayvan ya da grup var.";
+    private protected override string SilinememeNedeni => "bu türe ait hayvan, grup ya da aşı programı var.";
 
     private protected override void KurallariDenetle(IIsBirimi isBirimi, HayvanTuru yeni, HayvanTuru? eski)
     {

@@ -4,6 +4,7 @@ using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
 using VeterinerCiftlik.Business;
+using VeterinerCiftlik.Entities;
 
 namespace VeterinerCiftlik.UI;
 
@@ -39,6 +40,8 @@ public partial class AnaForm : RibbonForm
             [btnSaglikKayitlari] = FormAc<SaglikKaydiListeForm>,
             [btnAsiKayitlari] = FormAc<AsiKaydiListeForm>,
             [btnTohumlamalar] = FormAc<TohumlamaListeForm>,
+            [btnAsiProgrami] = FormAc<AsiProgramiListeForm>,
+            [btnAsiHatirlatmalari] = AsiHatirlatmalariniAc,
             [btnUyarilar] = UyarilariAc,
             [btnAsistan] = FormAc<AsistanForm>,
             [btnRaporlar] = FormAc<AIRaporlariForm>
@@ -48,13 +51,21 @@ public partial class AnaForm : RibbonForm
             (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
             (ActiveMdiChild as UyariListeForm)?.ListeyiYenile();
             (ActiveMdiChild as AIRaporlariForm)?.ListeyiYenile();
+            (ActiveMdiChild as AsiHatirlatmalariForm)?.ListeyiYenile();
         };
         IkonlariYukle();
         lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
 
         _bildirim = new AlertControl(components) { AutoFormDelay = 8000 };
         _bildirim.AlertClick += Bildirim_AlertClick;
+
+        // Uygulama açık kaldıkça aşı hatırlatmaları saatte bir yeniden kontrol edilir (gün değişince yeni aşılar girer).
+        _asiZamanlayici = new System.Windows.Forms.Timer(components!) { Interval = (int)TimeSpan.FromHours(1).TotalMilliseconds };
+        _asiZamanlayici.Tick += async (_, _) => await AsiHatirlatmalariniKontrolEt();
     }
+
+    private readonly System.Windows.Forms.Timer _asiZamanlayici;
+    private bool _asiKontrolEdiliyor;
 
     /// <summary>
     /// Pencere ekrana geldikten sonra açılış işleri yapılır (açılış beklemesin diye OnShown'da):
@@ -77,6 +88,9 @@ public partial class AnaForm : RibbonForm
             lblDurum.Caption = "Uyarılar kontrol edilemedi: " + ex.Message;
             return;
         }
+
+        await AsiHatirlatmalariniKontrolEt();
+        _asiZamanlayici.Start();
 
         if (!uyariServisi.YapayZekaHazir)
             return;
@@ -118,13 +132,68 @@ public partial class AnaForm : RibbonForm
         }
     }
 
+    /// <summary>
+    /// Aşı programına göre 3 gün içindeki aşılar için yapay zekaya çiftçi ve veteriner bildirimi yazdırır,
+    /// e-postayla gönderir ve sağ altta bildirim gösterir. Açılışta ve saatte bir çalışır.
+    /// </summary>
+    private async Task AsiHatirlatmalariniKontrolEt()
+    {
+        if (_asiKontrolEdiliyor)
+            return; // Önceki kontrol (yapay zeka cevabı) hâlâ sürüyor.
+        _asiKontrolEdiliyor = true;
+        try
+        {
+            AsiHatirlatmasi? yeni = await new AsiHatirlatmaServisi().KontrolEtAsync();
+            AsiHatirlatmaSayisiniGuncelle();
+            if (yeni is null)
+                return;
+
+            (MdiChildren.OfType<AsiHatirlatmalariForm>().FirstOrDefault())?.ListeyiYenile(yeni.Id);
+            string ozet = yeni.Kalemler.Count == 1 ? "1 hayvanın aşısı yaklaşıyor." : $"{yeni.Kalemler.Count} aşı yaklaşıyor.";
+            _bildirim.Show(this, AsiBildirimiBasligi, $"{ozet} Çiftçi ve veteriner için bildirim hazır. Görmek için tıklayın.");
+        }
+        catch (Exception ex)
+        {
+            lblDurum.Caption = "Aşı hatırlatmaları kontrol edilemedi: " + ex.Message;
+        }
+        finally
+        {
+            _asiKontrolEdiliyor = false;
+        }
+    }
+
+    private const string AsiBildirimiBasligi = "Aşı hatırlatması";
+
+    private void AsiHatirlatmaSayisiniGuncelle()
+    {
+        try
+        {
+            int okunmamis = new AsiHatirlatmaServisi().OkunmamisSayisi();
+            btnAsiHatirlatmalari.Caption = okunmamis > 0 ? $"Aşı Hatırlatmaları ({okunmamis})" : "Aşı Hatırlatmaları";
+        }
+        catch
+        {
+            btnAsiHatirlatmalari.Caption = "Aşı Hatırlatmaları";
+        }
+    }
+
+    private void AsiHatirlatmalariniAc()
+    {
+        bool ilkKez = !MdiChildren.OfType<AsiHatirlatmalariForm>().Any();
+        FormAc<AsiHatirlatmalariForm>();
+        if (ilkKez)
+            MdiChildren.OfType<AsiHatirlatmalariForm>().Single().HatirlatmalarDegisti += (_, _) => AsiHatirlatmaSayisiniGuncelle();
+    }
+
     private const string RaporBildirimiBasligi = "Haftalık rapor hazır";
 
-    /// <summary>Bildirime tıklanınca ilgili ekran açılır: rapor bildirimi raporları, diğerleri uyarıları.</summary>
+    /// <summary>Bildirime tıklanınca ilgili ekran açılır: rapor bildirimi raporları, aşı bildirimi hatırlatmaları, diğerleri uyarıları.</summary>
     private void Bildirim_AlertClick(object? sender, AlertClickEventArgs e)
     {
         if (e.Info.Caption == RaporBildirimiBasligi)
             FormAc<AIRaporlariForm>();
+        else if (e.Info.Caption == AsiBildirimiBasligi)
+            AsiHatirlatmalariniAc();
         else
             UyarilariAc();
     }
@@ -170,6 +239,8 @@ public partial class AnaForm : RibbonForm
         IkonAta(btnSaglikKayitlari, "business objects/bo_attention");
         IkonAta(btnAsiKayitlari, "scheduling/calendar");
         IkonAta(btnTohumlamalar, "scheduling/monthview");
+        IkonAta(btnAsiProgrami, "scheduling/recurrence");
+        IkonAta(btnAsiHatirlatmalari, "scheduling/reminder");
 
         IkonAta(btnAsistan, "icon builder/actions_comment");
         IkonAta(btnUyarilar, "icon builder/actions_bell");

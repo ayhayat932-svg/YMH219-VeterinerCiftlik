@@ -53,6 +53,86 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.ToTable("AIRaporlari");
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiHatirlatmaKalemi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("AsiHatirlatmasiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("PlanlananTarih")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsiHatirlatmasiId");
+
+                    b.HasIndex("HayvanId", "AsiAdi", "PlanlananTarih")
+                        .IsUnique();
+
+                    b.ToTable("AsiHatirlatmaKalemleri");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiHatirlatmasi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CiftciMesaji")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("CiftciyeGonderildi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EpostaDurumu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("OkunduMu")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VeterinerMesaji")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("VeterinereGonderildi")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("YapayZekaYazdi")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AsiHatirlatmalari");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.AsiKaydi", b =>
                 {
                     b.Property<int>("Id")
@@ -80,6 +160,36 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.HasIndex("HayvanId");
 
                     b.ToTable("AsiKayitlari");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiProgrami", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("HayvanTuruId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TekrarGun")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HayvanTuruId", "AsiAdi")
+                        .IsUnique();
+
+                    b.ToTable("AsiProgramlari");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Grup", b =>
@@ -676,6 +786,25 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("Hayvan");
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiHatirlatmaKalemi", b =>
+                {
+                    b.HasOne("VeterinerCiftlik.Entities.AsiHatirlatmasi", "AsiHatirlatmasi")
+                        .WithMany("Kalemler")
+                        .HasForeignKey("AsiHatirlatmasiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
+                        .WithMany()
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AsiHatirlatmasi");
+
+                    b.Navigation("Hayvan");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.AsiKaydi", b =>
                 {
                     b.HasOne("VeterinerCiftlik.Entities.Hayvan", "Hayvan")
@@ -685,6 +814,17 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Hayvan");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiProgrami", b =>
+                {
+                    b.HasOne("VeterinerCiftlik.Entities.HayvanTuru", "HayvanTuru")
+                        .WithMany()
+                        .HasForeignKey("HayvanTuruId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("HayvanTuru");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Grup", b =>
@@ -879,6 +1019,11 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.Navigation("Grup");
 
                     b.Navigation("Yem");
+                });
+
+            modelBuilder.Entity("VeterinerCiftlik.Entities.AsiHatirlatmasi", b =>
+                {
+                    b.Navigation("Kalemler");
                 });
 
             modelBuilder.Entity("VeterinerCiftlik.Entities.Grup", b =>
