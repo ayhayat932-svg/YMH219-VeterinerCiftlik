@@ -15,6 +15,19 @@ public class SutKaydiServisi : BaseServis<SutKaydi>
             .ToList();
     }
 
+    /// <summary>Süt kaydı girilebilen kategoriler: sadece büyükbaş ve küçükbaş (inek, koyun, keçi...).</summary>
+    public static readonly HayvanKategorisi[] SutVerenKategoriler = [HayvanKategorisi.Buyukbas, HayvanKategorisi.Kucukbas];
+
+    /// <summary>Bir hayvanın süt kayıtları; süt ekranında küpe no seçilince.</summary>
+    public List<SutKaydi> HayvanaGoreListele(int hayvanId)
+    {
+        using var isBirimi = new IsBirimi();
+        return isBirimi.Repo<SutKaydi>()
+            .Listele(s => s.HayvanId == hayvanId, s => s.Hayvan)
+            .OrderByDescending(s => s.Tarih)
+            .ToList();
+    }
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     private protected override string AyniKayitMesaji(SutKaydi kayit) =>
@@ -24,8 +37,10 @@ public class SutKaydiServisi : BaseServis<SutKaydi>
     {
         Hayvan hayvan = HayvanKaydiKurallari.Denetle(isBirimi, yeni.HayvanId, yeni.Tarih, eski?.HayvanId);
 
-        if (isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId)?.Kategori == HayvanKategorisi.Kanatli)
-            throw new IsKuraliException($"{hayvan.KupeNo} kanatlı bir sürü; süt kaydı girilemez.");
+        if (isBirimi.Repo<HayvanTuru>().Getir(hayvan.HayvanTuruId)?.Kategori is HayvanKategorisi kategori
+            && !SutVerenKategoriler.Contains(kategori))
+            throw new IsKuraliException(
+                $"{hayvan.KupeNo} {kategori.GorunenAd().ToLower()} kategorisinde; süt kaydı sadece büyükbaş ve küçükbaş hayvanlara girilir.");
 
         if (hayvan.Cinsiyet != Cinsiyet.Disi)
             throw new IsKuraliException($"{hayvan.KupeNo} dişi değil; süt kaydı sadece dişi hayvanlara girilir.");

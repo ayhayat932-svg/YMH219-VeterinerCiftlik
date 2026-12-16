@@ -21,6 +21,8 @@ public partial class ListeFormTemel : XtraForm
     public ListeFormTemel()
     {
         InitializeComponent();
+        // Sütunları alt sınıf kendisi ekler; grid veriden kendiliğinden sütun (Id, OlusturmaTarihi...) üretmesin.
+        gridView.OptionsBehavior.AutoPopulateColumns = false;
     }
 
     // ---- Alt sınıfların dolduracağı metotlar ----

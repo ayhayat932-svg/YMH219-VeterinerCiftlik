@@ -1,27 +1,34 @@
 using DevExpress.Data;
 using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.UI;
 
-public class SutKaydiListeForm : ListeFormTemel
+/// <summary>
+/// Süt kayıtları: sadece büyükbaş ve küçükbaş seçilebilir; küpe no seçilince altta o hayvanın
+/// süt kayıtları listelenir (akış <see cref="HayvanSecimliListeFormTemel"/>'de). Küpe listesinde sadece dişiler var.
+/// </summary>
+public class SutKaydiListeForm : HayvanSecimliListeFormTemel
 {
     private readonly SutKaydiServisi _servis = new();
 
-    public SutKaydiListeForm()
+    public SutKaydiListeForm() : base(SutKaydiServisi.SutVerenKategoriler, sadeceDisiler: true)
     {
         Text = "Süt Kayıtları";
         TarihSutunuEkle("Tarih", "Tarih");
-        SutunEkle("Hayvan.KupeNo", "Hayvan / Sürü");
         SutunEkle("SabahLt", "Sabah", "{0:n2} lt");
         SutunEkle("AksamLt", "Akşam", "{0:n2} lt");
         SutunEkle("ToplamLt", "Günlük Toplam", "{0:n2} lt")
             .Summary.Add(SummaryItemType.Sum, "ToplamLt", "Toplam: {0:n2} lt");
     }
 
-    protected override IReadOnlyList<BaseEntity> VerileriGetir() => _servis.Listele();
+    protected override string KayitlarAdi => "Süt kayıtlarını";
 
-    protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) => new SutKaydiDuzenleForm(kayitId);
+    protected override IReadOnlyList<BaseEntity> HayvaninKayitlari(int hayvanId) => _servis.HayvanaGoreListele(hayvanId);
+
+    protected override DuzenlemeFormTemel HayvanFormuOlustur(int? kayitId, int? hayvanId) =>
+        new SutKaydiDuzenleForm(kayitId, hayvanId);
 
     protected override void KaydiSil(int id) => _servis.Sil(id);
 }
