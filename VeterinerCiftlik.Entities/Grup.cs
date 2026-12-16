@@ -14,7 +14,7 @@ public class Grup : BaseEntity
     public string Ad
     {
         get => _ad;
-        set => _ad = ZorunluMetin(value, "Grup adı", 50);
+        set => _ad = ZorunluMetin(value, "Grup amacı", 50);
     }
 
     public GrupAmaci Amac { get; set; }

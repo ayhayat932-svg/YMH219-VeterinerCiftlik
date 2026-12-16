@@ -1,5 +1,6 @@
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -13,6 +14,18 @@ public class GrupServisi : BaseServis<Grup>
             .OrderBy(g => g.Ad)
             .ToList();
     }
+
+    /// <summary>Bir hayvan kategorisindeki gruplar (grup ekranındaki kategori filtresi).</summary>
+    public List<Grup> KategoriyeGoreListele(HayvanKategorisi kategori)
+    {
+        using var isBirimi = new IsBirimi();
+        return isBirimi.Repo<Grup>()
+            .Listele(g => g.HayvanTuru.Kategori == kategori, g => g.HayvanTuru, g => g.Padok, g => g.Rasyon, g => g.Hayvanlar)
+            .OrderBy(g => g.Ad)
+            .ToList();
+    }
+
+    private protected override string AyniKayitMesaji(Grup grup) => $"\"{grup.Ad}\" amaçlı başka bir grup var.";
 
     /// <summary>Seçilen türe ait gruplar (sığır, koyun grubuna konulamaz).</summary>
     public List<Grup> TureGoreListele(int hayvanTuruId)
