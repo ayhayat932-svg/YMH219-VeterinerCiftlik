@@ -29,6 +29,7 @@ public abstract class BaseServis<T> where T : BaseEntity
 
     public void Ekle(T kayit)
     {
+        YetkiyiDenetle();
         using var isBirimi = new IsBirimi();
         KurallariDenetle(isBirimi, kayit, null);
         EklemedenOnce(isBirimi, kayit);
@@ -38,6 +39,7 @@ public abstract class BaseServis<T> where T : BaseEntity
 
     public void Guncelle(T yeni)
     {
+        YetkiyiDenetle();
         using var isBirimi = new IsBirimi();
         T kayitli = KayitliOlan(isBirimi, yeni.Id);
         KurallariDenetle(isBirimi, yeni, kayitli);
@@ -48,6 +50,7 @@ public abstract class BaseServis<T> where T : BaseEntity
 
     public void Sil(int id)
     {
+        YetkiyiDenetle();
         using var isBirimi = new IsBirimi();
         T kayit = KayitliOlan(isBirimi, id);
         SilmedenOnce(isBirimi, kayit);
@@ -61,6 +64,18 @@ public abstract class BaseServis<T> where T : BaseEntity
         {
             throw new IsKuraliException($"{kayit} silinemez: {SilinememeNedeni}", ex);
         }
+    }
+
+    /// <summary>
+    /// true ise kayıt ekleme / güncelleme / silme sadece veteriner girişiyle yapılabilir (sağlık verileri).
+    /// Kilit sadece ekranda değil burada da denetlenir; başka bir ekrandan çağrılsa da atlanamaz.
+    /// </summary>
+    private protected virtual bool VeterinerYetkisiGerekir => false;
+
+    private void YetkiyiDenetle()
+    {
+        if (VeterinerYetkisiGerekir)
+            VeterinerYetkisi.Gerektir();
     }
 
     // ---- Alt sınıfların doldurduğu kısımlar ----

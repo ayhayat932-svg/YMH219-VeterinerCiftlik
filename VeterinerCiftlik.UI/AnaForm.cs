@@ -42,6 +42,8 @@ public partial class AnaForm : RibbonForm
             [btnTohumlamalar] = FormAc<TohumlamaListeForm>,
             [btnAsiProgrami] = FormAc<AsiProgramiListeForm>,
             [btnAsiHatirlatmalari] = AsiHatirlatmalariniAc,
+            [btnVeterinerGirisi] = VeterinerGirisiVeyaKilit,
+            [btnSifreDegistir] = VeterinerSifresiniDegistir,
             [btnUyarilar] = UyarilariAc,
             [btnAsistan] = FormAc<AsistanForm>,
             [btnRaporlar] = FormAc<AIRaporlariForm>
@@ -62,6 +64,41 @@ public partial class AnaForm : RibbonForm
         // Uygulama açık kaldıkça aşı hatırlatmaları saatte bir yeniden kontrol edilir (gün değişince yeni aşılar girer).
         _asiZamanlayici = new System.Windows.Forms.Timer(components!) { Interval = (int)TimeSpan.FromHours(1).TotalMilliseconds };
         _asiZamanlayici.Tick += async (_, _) => await AsiHatirlatmalariniKontrolEt();
+
+        VeterinerYetkisi.Degisti += (_, _) => VeterinerDurumunuGoster();
+        VeterinerDurumunuGoster();
+    }
+
+    // ---- Veteriner kilidi ----
+
+    /// <summary>Kilitliyse kilit ekranını açar, veteriner modundaysa kilitler.</summary>
+    private void VeterinerGirisiVeyaKilit()
+    {
+        if (VeterinerYetkisi.VeterinerMi)
+            VeterinerYetkisi.Kilitle();
+        else
+            VeterinerGirisForm.GirisIste(this);
+    }
+
+    private void VeterinerSifresiniDegistir()
+    {
+        if (!VeterinerYetkisi.VeterinerMi)
+            return;
+        using var form = new VeterinerGirisForm(VeterinerGirisForm.Mod.Degistir);
+        if (form.ShowDialog(this) == DialogResult.OK)
+            lblDurum.Caption = "Veteriner şifresi değiştirildi.";
+    }
+
+    /// <summary>Şeritteki buton ve durum çubuğu kilit durumunu gösterir.</summary>
+    private void VeterinerDurumunuGoster()
+    {
+        bool veteriner = VeterinerYetkisi.VeterinerMi;
+        btnVeterinerGirisi.Caption = veteriner ? "Kilitle" : "Veteriner Girişi";
+        IkonAta(btnVeterinerGirisi, veteriner ? "icon builder/security_unlock" : "icon builder/security_lock");
+        btnSifreDegistir.Enabled = veteriner;
+        lblDurum.Caption = veteriner
+            ? "Veteriner modu: sağlık verileri değiştirilebilir."
+            : "Sağlık verileri kilitli (çiftçi sadece görüntüler).";
     }
 
     private readonly System.Windows.Forms.Timer _asiZamanlayici;
@@ -241,6 +278,7 @@ public partial class AnaForm : RibbonForm
         IkonAta(btnTohumlamalar, "scheduling/monthview");
         IkonAta(btnAsiProgrami, "scheduling/recurrence");
         IkonAta(btnAsiHatirlatmalari, "scheduling/reminder");
+        IkonAta(btnSifreDegistir, "icon builder/security_key");
 
         IkonAta(btnAsistan, "icon builder/actions_comment");
         IkonAta(btnUyarilar, "icon builder/actions_bell");

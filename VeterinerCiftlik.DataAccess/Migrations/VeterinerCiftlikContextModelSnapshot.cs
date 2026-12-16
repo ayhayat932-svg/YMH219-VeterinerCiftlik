@@ -192,6 +192,35 @@ namespace VeterinerCiftlik.DataAccess.Migrations
                     b.ToTable("AsiProgramlari");
                 });
 
+            modelBuilder.Entity("VeterinerCiftlik.Entities.Ayar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Anahtar")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Deger")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Anahtar")
+                        .IsUnique();
+
+                    b.ToTable("Ayarlar");
+                });
+
             modelBuilder.Entity("VeterinerCiftlik.Entities.Grup", b =>
                 {
                     b.Property<int>("Id")

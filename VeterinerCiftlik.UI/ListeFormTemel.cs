@@ -4,6 +4,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
+using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
 
 namespace VeterinerCiftlik.UI;
@@ -58,6 +59,48 @@ public partial class ListeFormTemel : XtraForm
 
     /// <summary>"Yeni" butonu ne zaman açık olsun (ör. tartımda önce hayvan seçilmeli).</summary>
     protected virtual bool YeniEklenebilir => true;
+
+    /// <summary>
+    /// true ise ekran sağlık verisidir: çiftçi sadece görüntüler, Yeni / Düzenle / Sil kilit ekranını açar
+    /// (veteriner şifresi). Aynı kural servis katmanında da denetlenir.
+    /// </summary>
+    protected virtual bool VeterinerKilitli => false;
+
+    private LabelControl? _lblKilit;
+
+    /// <summary>Üst panelde, son kontrolün sağında kilit durumunu gösterir: "Kilitli: sadece görüntüleme" / "Veteriner modu".</summary>
+    private void KilitDurumunuGoster()
+    {
+        if (!VeterinerKilitli)
+            return;
+        if (_lblKilit is null)
+        {
+            _lblKilit = new LabelControl { AutoSizeMode = LabelAutoSizeMode.Horizontal, Cursor = Cursors.Hand };
+            _lblKilit.Appearance.FontStyleDelta = FontStyle.Bold;
+            _lblKilit.Click += (_, _) => { if (!VeterinerYetkisi.VeterinerMi) KilidiAc(); };
+            pnlUst.Controls.Add(_lblKilit);
+            VeterinerYetkisi.Degisti += VeterinerYetkisi_Degisti;
+            FormClosed += (_, _) => VeterinerYetkisi.Degisti -= VeterinerYetkisi_Degisti; // Statik olaya bağlı kalıp bellekte tutulmasın.
+        }
+
+        bool veteriner = VeterinerYetkisi.VeterinerMi;
+        _lblKilit.Text = veteriner ? "Veteriner modu" : "Kilitli: sadece görüntüleme";
+        _lblKilit.ToolTip = veteriner ? "Sağlık verilerinde değişiklik yapılabilir. Kilitlemek için Sağlık > Kilitle." : "Değişiklik için tıklayıp veteriner şifresini girin.";
+        _lblKilit.Appearance.ForeColor = veteriner
+            ? DevExpress.LookAndFeel.DXSkinColors.ForeColors.Information
+            : DevExpress.LookAndFeel.DXSkinColors.ForeColors.Warning;
+        int sag = pnlUst.Controls.Cast<Control>().Where(c => c != _lblKilit).Max(c => c.Right);
+        _lblKilit.Location = new Point(sag + 30, (pnlUst.Height - _lblKilit.Height) / 2);
+    }
+
+    private void VeterinerYetkisi_Degisti(object? sender, EventArgs e)
+    {
+        if (IsHandleCreated)
+            BeginInvoke(KilitDurumunuGoster);
+    }
+
+    /// <summary>Kilitli ekranda değişiklikten önce çağrılır: veteriner değilse kilit ekranı açılır.</summary>
+    private bool KilidiAc() => !VeterinerKilitli || VeterinerGirisForm.GirisIste(this);
 
     private LabelControl? _lblBilgi;
 
@@ -136,6 +179,7 @@ public partial class ListeFormTemel : XtraForm
             return;
 
         ListeyiYenile();
+        KilitDurumunuGoster();
         _yuklendi = true;
     }
 
@@ -182,6 +226,9 @@ public partial class ListeFormTemel : XtraForm
 
     private void DuzenlemeFormunuAc(int? kayitId)
     {
+        if (!KilidiAc())
+            return;
+
         using DuzenlemeFormTemel form = DuzenlemeFormuOlustur(kayitId);
         if (form.ShowDialog(this) == DialogResult.OK)
             ListeyiYenile(form.KaydedilenId);
@@ -203,7 +250,7 @@ public partial class ListeFormTemel : XtraForm
 
     private void BtnSil_Click(object sender, EventArgs e)
     {
-        if (SeciliKayit is not BaseEntity kayit)
+        if (SeciliKayit is not BaseEntity kayit || !KilidiAc())
             return;
 
         // {kayit}: entity'nin ToString() metodu çalışır (hayvanda küpe no / at adı / sürü adı, diğerlerinde ad).

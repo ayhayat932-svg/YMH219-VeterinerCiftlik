@@ -41,6 +41,9 @@ public class AsiKaydiServisi : BaseServis<AsiKaydi>
             .Distinct(StringComparer.CurrentCultureIgnoreCase).Order().ToList();
     }
 
+    /// <summary>Sağlık verisi: sadece veteriner hekim değiştirebilir, çiftçi görüntüler.</summary>
+    private protected override bool VeterinerYetkisiGerekir => true;
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     private protected override string AyniKayitMesaji(AsiKaydi kayit) => $"Bu hayvana o gün {kayit.AsiAdi} zaten girilmiş.";

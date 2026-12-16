@@ -33,6 +33,7 @@ public class VeterinerCiftlikContext : DbContext
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Tohumlama> Tohumlamalar => Set<Tohumlama>();
     public DbSet<AsiProgrami> AsiProgramlari => Set<AsiProgrami>();
+    public DbSet<Ayar> Ayarlar => Set<Ayar>();
     public DbSet<AsiHatirlatmasi> AsiHatirlatmalari => Set<AsiHatirlatmasi>();
     public DbSet<AsiHatirlatmaKalemi> AsiHatirlatmaKalemleri => Set<AsiHatirlatmaKalemi>();
 
@@ -102,6 +103,10 @@ public class VeterinerCiftlikContext : DbContext
         modelBuilder.Entity<AsiHatirlatmasi>().Property(x => x.EpostaDurumu).HasMaxLength(500);
         modelBuilder.Entity<AsiHatirlatmaKalemi>().Property(x => x.AsiAdi).HasMaxLength(100);
         modelBuilder.Entity<AsiHatirlatmaKalemi>().HasIndex(x => new { x.HayvanId, x.AsiAdi, x.PlanlananTarih }).IsUnique();
+
+        modelBuilder.Entity<Ayar>().Property(x => x.Anahtar).HasMaxLength(100);
+        modelBuilder.Entity<Ayar>().Property(x => x.Deger).HasMaxLength(500);
+        modelBuilder.Entity<Ayar>().HasIndex(x => x.Anahtar).IsUnique();
 
         // ---- Başlangıç verisi (seed) ----
         // Migration ile birlikte eklenir. Tarih sabit olmalı: DateTime.Now yazılsaydı

@@ -60,6 +60,9 @@ public class AsiProgramiServisi : BaseServis<AsiProgrami>
     internal static bool AyniAsiMi(string a, string b) =>
         string.Equals(a.Trim(), b.Trim(), StringComparison.CurrentCultureIgnoreCase);
 
+    /// <summary>Sağlık verisi: sadece veteriner hekim değiştirebilir, çiftçi görüntüler.</summary>
+    private protected override bool VeterinerYetkisiGerekir => true;
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     private protected override string AyniKayitMesaji(AsiProgrami kayit) => $"Bu türün programında \"{kayit.AsiAdi}\" zaten var.";

@@ -25,5 +25,8 @@ public class AsiProgramiListeForm : ListeFormTemel
 
     protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) => new AsiProgramiDuzenleForm(kayitId);
 
+    /// <summary>Sağlık verisi: çiftçi görüntüler, değişiklik veteriner şifresiyle.</summary>
+    protected override bool VeterinerKilitli => true;
+
     protected override void KaydiSil(int id) => _servis.Sil(id);
 }

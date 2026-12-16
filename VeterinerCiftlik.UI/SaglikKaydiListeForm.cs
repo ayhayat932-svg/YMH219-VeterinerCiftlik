@@ -28,5 +28,8 @@ public class SaglikKaydiListeForm : HayvanSecimliListeFormTemel
     protected override DuzenlemeFormTemel HayvanFormuOlustur(int? kayitId, int? hayvanId) =>
         new SaglikKaydiDuzenleForm(kayitId, hayvanId);
 
+    /// <summary>Sağlık verisi: çiftçi görüntüler, değişiklik veteriner şifresiyle.</summary>
+    protected override bool VeterinerKilitli => true;
+
     protected override void KaydiSil(int id) => _servis.Sil(id);
 }

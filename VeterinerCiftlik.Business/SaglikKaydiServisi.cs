@@ -39,6 +39,9 @@ public class SaglikKaydiServisi : BaseServis<SaglikKaydi>
             .FirstOrDefault();
     }
 
+    /// <summary>Sağlık verisi: sadece veteriner hekim değiştirebilir, çiftçi görüntüler.</summary>
+    private protected override bool VeterinerYetkisiGerekir => true;
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     // Teşhis zorunluluğu ve uzunluklar entity'de denetlenir; burada hayvan, tarih ve grup kuralları.

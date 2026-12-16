@@ -30,6 +30,9 @@ public class TohumlamaServisi : BaseServis<Tohumlama>
             .ToList();
     }
 
+    /// <summary>Sağlık verisi: sadece veteriner hekim değiştirebilir, çiftçi görüntüler.</summary>
+    private protected override bool VeterinerYetkisiGerekir => true;
+
     private protected override string SilinememeNedeni => "kayıt başka kayıtlarla ilişkili.";
 
     private protected override string AyniKayitMesaji(Tohumlama kayit) => "Bu hayvanın o güne ait tohumlaması zaten var.";

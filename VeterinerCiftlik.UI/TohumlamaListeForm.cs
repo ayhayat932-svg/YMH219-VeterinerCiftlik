@@ -43,6 +43,9 @@ public class TohumlamaListeForm : HayvanSecimliListeFormTemel
     protected override DuzenlemeFormTemel HayvanFormuOlustur(int? kayitId, int? hayvanId) =>
         new TohumlamaDuzenleForm(kayitId, hayvanId);
 
+    /// <summary>Sağlık verisi: çiftçi görüntüler, değişiklik veteriner şifresiyle.</summary>
+    protected override bool VeterinerKilitli => true;
+
     protected override void KaydiSil(int id) => _servis.Sil(id);
 
     /// <summary>Gebe olanlar yeşil ve kalın (temanın "başarılı" rengi).</summary>

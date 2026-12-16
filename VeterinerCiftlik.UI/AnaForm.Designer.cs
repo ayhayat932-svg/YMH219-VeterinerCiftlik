@@ -40,6 +40,9 @@ namespace VeterinerCiftlik.UI
             btnTohumlamalar = new DevExpress.XtraBars.BarButtonItem();
             btnAsiProgrami = new DevExpress.XtraBars.BarButtonItem();
             btnAsiHatirlatmalari = new DevExpress.XtraBars.BarButtonItem();
+            btnVeterinerGirisi = new DevExpress.XtraBars.BarButtonItem();
+            btnSifreDegistir = new DevExpress.XtraBars.BarButtonItem();
+            grpVeteriner = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             btnSutKayitlari = new DevExpress.XtraBars.BarButtonItem();
             btnYemler = new DevExpress.XtraBars.BarButtonItem();
             btnRasyonlar = new DevExpress.XtraBars.BarButtonItem();
@@ -72,9 +75,9 @@ namespace VeterinerCiftlik.UI
             // ribbon
             //
             ribbon.ExpandCollapseItem.Id = 0;
-            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi, btnLaktasyonlar, btnTohumlamalar, btnAsiProgrami, btnAsiHatirlatmalari });
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi, btnLaktasyonlar, btnTohumlamalar, btnAsiProgrami, btnAsiHatirlatmalari, btnVeterinerGirisi, btnSifreDegistir });
             ribbon.Location = new System.Drawing.Point(0, 0);
-            ribbon.MaxItemId = 22;
+            ribbon.MaxItemId = 24;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSut, pageSaglik, pageYapayZeka });
             ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
@@ -180,6 +183,21 @@ namespace VeterinerCiftlik.UI
             btnAsiHatirlatmalari.Name = "btnAsiHatirlatmalari";
             btnAsiHatirlatmalari.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             // 
+            // btnVeterinerGirisi
+            // 
+            btnVeterinerGirisi.Caption = "Veteriner Girişi";
+            btnVeterinerGirisi.Id = 22;
+            btnVeterinerGirisi.Name = "btnVeterinerGirisi";
+            btnVeterinerGirisi.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            // 
+            // btnSifreDegistir
+            // 
+            btnSifreDegistir.Caption = "Şifre Değiştir";
+            btnSifreDegistir.Enabled = false;
+            btnSifreDegistir.Id = 23;
+            btnSifreDegistir.Name = "btnSifreDegistir";
+            btnSifreDegistir.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            // 
             // btnAsiKayitlari
             //
             btnAsiKayitlari.Caption = "Aşı Kayıtları";
@@ -284,7 +302,7 @@ namespace VeterinerCiftlik.UI
             //
             // pageSaglik
             //
-            pageSaglik.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpSaglik });
+            pageSaglik.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpSaglik, grpVeteriner });
             pageSaglik.Name = "pageSaglik";
             pageSaglik.Text = "Sağlık";
             //
@@ -297,6 +315,13 @@ namespace VeterinerCiftlik.UI
             grpSaglik.ItemLinks.Add(btnTohumlamalar);
             grpSaglik.Name = "grpSaglik";
             grpSaglik.Text = "Sağlık Takibi";
+            // 
+            // grpVeteriner
+            // 
+            grpVeteriner.ItemLinks.Add(btnVeterinerGirisi);
+            grpVeteriner.ItemLinks.Add(btnSifreDegistir);
+            grpVeteriner.Name = "grpVeteriner";
+            grpVeteriner.Text = "Veteriner Hekim";
             //
             // pageYapayZeka
             //
@@ -370,6 +395,9 @@ namespace VeterinerCiftlik.UI
         private DevExpress.XtraBars.BarButtonItem btnTohumlamalar;
         private DevExpress.XtraBars.BarButtonItem btnAsiProgrami;
         private DevExpress.XtraBars.BarButtonItem btnAsiHatirlatmalari;
+        private DevExpress.XtraBars.BarButtonItem btnVeterinerGirisi;
+        private DevExpress.XtraBars.BarButtonItem btnSifreDegistir;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpVeteriner;
         private DevExpress.XtraBars.BarButtonItem btnSutKayitlari;
         private DevExpress.XtraBars.BarButtonItem btnYemler;
         private DevExpress.XtraBars.BarButtonItem btnRasyonlar;
