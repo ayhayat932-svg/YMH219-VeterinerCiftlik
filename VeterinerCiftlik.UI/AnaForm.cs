@@ -56,6 +56,30 @@ public partial class AnaForm : RibbonForm
             (ActiveMdiChild as AsiHatirlatmalariForm)?.ListeyiYenile();
         };
         IkonlariYukle();
+        // Sade (tek satır) şeritte butonların yanında adları da görünsün; yoksa sadece simge kalıyor.
+        foreach (BarItem buton in _ekranlar.Keys)
+            buton.RibbonStyle = RibbonItemStyles.Large | RibbonItemStyles.SmallWithText;
+        IconOptions.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); // exe'nin simgesi (uygulama.ico)
+
+        // Hangi ekran hangi şerit sekmesinde: açık ekran değişince şerit de o ekranın sekmesine geçer.
+        _ekranSayfalari = new Dictionary<Type, RibbonPage>
+        {
+            [typeof(HayvanListeForm)] = pageKayitlar, [typeof(GrupListeForm)] = pageKayitlar,
+            [typeof(PadokListeForm)] = pageKayitlar, [typeof(HayvanTuruListeForm)] = pageKayitlar,
+            [typeof(TartimListeForm)] = pageBesi, [typeof(YemlemeListeForm)] = pageBesi, [typeof(YemListeForm)] = pageBesi,
+            [typeof(RasyonListeForm)] = pageBesi, [typeof(BesiPerformansForm)] = pageBesi,
+            [typeof(LaktasyonListeForm)] = pageSut, [typeof(SutKaydiListeForm)] = pageSut,
+            [typeof(SaglikKaydiListeForm)] = pageSaglik, [typeof(AsiKaydiListeForm)] = pageSaglik,
+            [typeof(TohumlamaListeForm)] = pageSaglik, [typeof(AsiProgramiListeForm)] = pageSaglik,
+            [typeof(AsiHatirlatmalariForm)] = pageSaglik,
+            [typeof(AsistanForm)] = pageYapayZeka, [typeof(UyariListeForm)] = pageYapayZeka, [typeof(AIRaporlariForm)] = pageYapayZeka
+        };
+        tabbedMdiManager.SelectedPageChanged += (_, _) =>
+        {
+            if (ActiveMdiChild is Form acik && _ekranSayfalari.TryGetValue(acik.GetType(), out RibbonPage? sayfa))
+                ribbon.SelectedPage = sayfa;
+        };
+        Resize += (_, _) => SeridiEkranaUydur();
         lblTarih.Caption = DateTime.Today.ToString("dd MMMM yyyy, dddd");
 
         _bildirim = new AlertControl(components) { AutoFormDelay = 8000 };
@@ -68,6 +92,25 @@ public partial class AnaForm : RibbonForm
         VeterinerYetkisi.Degisti += (_, _) => VeterinerDurumunuGoster();
         VeterinerDurumunuGoster();
     }
+
+    private readonly Dictionary<Type, RibbonPage> _ekranSayfalari;
+
+    /// <summary>
+    /// Küçük ekranda (ör. 1366×768 dizüstü ya da %150 ölçek) büyük şerit tablonun yerini kaplamasın diye
+    /// şerit tek satırlık sade görünüme geçer; pencere büyüyünce klasik görünüme döner.
+    /// Yükseklik ekran ölçeğinden bağımsız (96 DPI cinsinden) karşılaştırılır.
+    /// </summary>
+    private void SeridiEkranaUydur()
+    {
+        if (WindowState == FormWindowState.Minimized)
+            return;
+        int mantiksalYukseklik = ClientSize.Height * 96 / DeviceDpi;
+        CommandLayout istenen = mantiksalYukseklik < KucukEkranYuksekligi ? CommandLayout.Simplified : CommandLayout.Classic;
+        if (ribbon.CommandLayout != istenen)
+            ribbon.CommandLayout = istenen;
+    }
+
+    private const int KucukEkranYuksekligi = 760;
 
     // ---- Veteriner kilidi ----
 
@@ -111,6 +154,7 @@ public partial class AnaForm : RibbonForm
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        SeridiEkranaUydur();
         var uyariServisi = new UyariServisi();
         try
         {

@@ -23,6 +23,17 @@ public class TartimListeForm : HayvanSecimliListeFormTemel
         _colOncekiKilo = SutunEkle("OncekiKilo", "Önceki Ağırlık", "{0:n2} kg");
         SutunEkle("GunlukArtis", "Günlük Artış", "{0:n3} kg/gün")
             .Summary.Add(SummaryItemType.Average, "GunlukArtis", "Ort: {0:n3} kg/gün");
+        GrafikEkle("Canlı ağırlık", "kg");
+    }
+
+    /// <summary>Kilo grafiği: çiftliğe giriş kilosundan başlayarak tartımlar (kilo kaybı grafikte düşüş olarak görünür).</summary>
+    protected override IEnumerable<(DateTime Tarih, double Deger)> GrafikNoktalari(IReadOnlyList<BaseEntity> kayitlar)
+    {
+        var tartimlar = kayitlar.OfType<Tartim>().ToList();
+        if (tartimlar.FirstOrDefault()?.Hayvan is Hayvan hayvan)
+            yield return (hayvan.GirisTarihi, (double)hayvan.GirisKilosu);
+        foreach (Tartim t in tartimlar)
+            yield return (t.Tarih, (double)t.Kilo);
     }
 
     protected override string KayitlarAdi => "Tartımları";

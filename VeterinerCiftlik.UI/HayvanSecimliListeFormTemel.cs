@@ -1,3 +1,4 @@
+using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using VeterinerCiftlik.Entities;
@@ -74,6 +75,76 @@ public class HayvanSecimliListeFormTemel : ListeFormTemel
     /// <summary>Kategori değişince sütun başlıkları gibi ekrana özgü ayarlar (ör. kanatlıda "Ort. Ağırlık").</summary>
     protected virtual void KategoriyeGoreDuzenle(HayvanKategorisi? kategori) { }
 
+    /// <summary>Grafik eklenmişse: listelenen kayıtlardan çizilecek noktalar (tarih → değer).</summary>
+    protected virtual IEnumerable<(DateTime Tarih, double Deger)> GrafikNoktalari(IReadOnlyList<BaseEntity> kayitlar) => [];
+
+    // ---- Grafik (süt eğrisi, kilo artışı) ----
+
+    private ChartControl? _grafik;
+    private SplitterControl? _ayirici;
+    private string _grafikBasligi = "";
+    private double _grafikOrani = 0.45; // Grafiğin ekran genişliğindeki payı; ayırıcı sürüklenince değişir.
+
+    /// <summary>
+    /// Listenin sağına, seçili hayvanın kayıtlarını zamana göre çizen bir çizgi grafiği ekler (DevExpress ChartControl).
+    /// Sağda durur: bu tablolar az sütunludur, küçük ekranda da satırlara yer kalır.
+    /// Aradaki ayırıcı sürüklenerek grafik genişletilip daraltılabilir.
+    /// </summary>
+    protected void GrafikEkle(string baslik, string birim)
+    {
+        _grafikBasligi = baslik;
+
+        var seri = new Series(baslik, ViewType.Line) { ArgumentScaleType = ScaleType.DateTime };
+        var gorunum = (LineSeriesView)seri.View;
+        gorunum.MarkerVisibility = DevExpress.Utils.DefaultBoolean.True;
+        gorunum.LineMarkerOptions.Size = 6;
+        seri.CrosshairLabelPattern = "{A:dd.MM.yyyy}: {V:n2} " + birim; // Fareyle üzerine gelince değer görünür.
+
+        _grafik = new ChartControl { Name = "chtGrafik", Dock = DockStyle.Right, Visible = false };
+        _grafik.Series.Add(seri);
+        _grafik.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
+        _grafik.Titles.Add(new ChartTitle { Text = baslik, Font = new Font("Segoe UI", 11F, FontStyle.Bold) });
+        var diyagram = (XYDiagram)_grafik.Diagram;
+        diyagram.AxisX.DateTimeScaleOptions.MeasureUnit = DateTimeMeasureUnit.Day;
+        diyagram.AxisX.Label.TextPattern = "{A:dd.MM}";
+        diyagram.AxisY.Title.Text = birim;
+        diyagram.AxisY.Title.Visibility = DevExpress.Utils.DefaultBoolean.True;
+        diyagram.AxisY.WholeRange.AlwaysShowZeroLevel = false; // Küçük değişimler de görünsün.
+
+        _ayirici = new SplitterControl { Dock = DockStyle.Right, Visible = false };
+        _ayirici.SplitterMoved += (_, _) => _grafikOrani = Math.Clamp((double)_grafik.Width / ClientSize.Width, 0.2, 0.8);
+        Resize += (_, _) => GrafikGenisliginiAyarla();
+
+        // Yerleşim sırası (son eklenen önce yerleşir): üst panel, en sağa grafik, onun soluna ayırıcı; liste kalan alanı doldurur.
+        Control ustPanel = Controls["pnlUst"]!;
+        Controls.Add(_ayirici);
+        Controls.Add(_grafik);
+        ustPanel.SendToBack();
+        Grid.GridControl.BringToFront();
+        GrafikGenisliginiAyarla();
+    }
+
+    private void GrafikGenisliginiAyarla()
+    {
+        if (_grafik is not null && ClientSize.Width > 0)
+            _grafik.Width = (int)(ClientSize.Width * _grafikOrani);
+    }
+
+    private void GrafigiDoldur(IReadOnlyList<BaseEntity> kayitlar)
+    {
+        if (_grafik is null || _ayirici is null)
+            return;
+
+        var noktalar = GrafikNoktalari(kayitlar).OrderBy(n => n.Tarih).ToList();
+        Series seri = _grafik.Series[0];
+        seri.Points.Clear();
+        foreach (var (tarih, deger) in noktalar)
+            seri.Points.Add(new SeriesPoint(tarih, deger));
+
+        _grafik.Titles[0].Text = $"{_lkpHayvan.Text}: {_grafikBasligi}";
+        _grafik.Visible = _ayirici.Visible = noktalar.Count > 1; // Tek noktadan çizgi olmaz.
+    }
+
     // ---- Ortak akış ----
 
     /// <summary>Hayvan kutusu kategoriye göre adlanır ve sadece o kategorideki hayvanları listeler.</summary>
@@ -118,11 +189,14 @@ public class HayvanSecimliListeFormTemel : ListeFormTemel
             ListeYerineBilgiGoster(SeciliKategori is HayvanKategorisi k
                 ? $"{KayitlarAdi} görmek için yukarıdan {k.KimlikEtiketi().ToLower()} seçin."
                 : "Önce yukarıdan hayvan kategorisini seçin.");
+            GrafigiDoldur(Array.Empty<BaseEntity>());
             return Array.Empty<BaseEntity>();
         }
 
         ListeYerineBilgiGoster(null);
-        return HayvaninKayitlari(hayvanId);
+        IReadOnlyList<BaseEntity> kayitlar = HayvaninKayitlari(hayvanId);
+        GrafigiDoldur(kayitlar);
+        return kayitlar;
     }
 
     protected sealed override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) =>

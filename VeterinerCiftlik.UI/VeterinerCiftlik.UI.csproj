@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\VeterinerCiftlik.Business\VeterinerCiftlik.Business.csproj" />
@@ -29,6 +29,10 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Programın simgesi (exe, görev çubuğu, pencere): inek. -->
+    <ApplicationIcon>uygulama.ico</ApplicationIcon>
+    <!-- Ekran ölçeği (%100, %125, %150...) her monitörde ayrı uygulanır; ölçekleri farklı iki ekran arasında taşınınca görüntü bulanıklaşmaz. -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
 
 </Project>

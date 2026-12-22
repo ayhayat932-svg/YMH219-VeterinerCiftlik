@@ -21,7 +21,12 @@ public class SutKaydiListeForm : HayvanSecimliListeFormTemel
         SutunEkle("LaktasyonGunu", "Laktasyon Günü", "{0}. gün");
         SutunEkle("GunlukVerimLt", "Günlük Verim", "{0:n2} lt")
             .Summary.Add(SummaryItemType.Sum, "GunlukVerimLt", "Toplam: {0:n2} lt");
+        GrafikEkle("Günlük süt verimi", "lt");
     }
+
+    /// <summary>Süt eğrisi: günlük verimin zamanla değişimi (ani düşüşler grafikte hemen görünür).</summary>
+    protected override IEnumerable<(DateTime Tarih, double Deger)> GrafikNoktalari(IReadOnlyList<BaseEntity> kayitlar) =>
+        kayitlar.OfType<SutKaydi>().Select(s => (s.Tarih, (double)s.GunlukVerimLt));
 
     protected override string KayitlarAdi => "Süt kayıtlarını";
 

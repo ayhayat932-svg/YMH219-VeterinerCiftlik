@@ -25,6 +25,7 @@ public partial class UyariListeForm : XtraForm
     public UyariListeForm()
     {
         InitializeComponent();
+        gridControl.Resize += (_, _) => { if (gridControl.DataSource is not null) MesajSutununuGenislet(); };
 
         TarihSutunuEkle("Tarih", "Tarih");
         EnumSutunuEkle<OnemDerecesi>("OnemDerecesi", "Önem");
@@ -68,6 +69,18 @@ public partial class UyariListeForm : XtraForm
             ListeyiYenile();
     }
 
+    /// <summary>
+    /// Uyarı metni sütunu tablonun kalan genişliğini doldurur (sağda boşluk kalmaz); en az 560 piksel,
+    /// uzun metin alt satıra kayar. BestFit uzun metni tek satıra sığdırmaya çalıştığı için genişlik elle verilir.
+    /// </summary>
+    private void MesajSutununuGenislet()
+    {
+        var mesaj = gridView.Columns["Mesaj"];
+        int digerleri = gridView.VisibleColumns.Where(c => c != mesaj).Sum(c => c.VisibleWidth);
+        int kalan = gridControl.ClientSize.Width - digerleri - SystemInformation.VerticalScrollBarWidth - 40;
+        mesaj.Width = Math.Max(560, kalan);
+    }
+
     /// <summary>Ana form bu sekmeye dönüldüğünde çağırır (açılıştaki kontrol sonrası güncel olsun).</summary>
     public void ListeyiYenile()
     {
@@ -75,7 +88,7 @@ public partial class UyariListeForm : XtraForm
         {
             gridControl.DataSource = _servis.Listele(chkOkunanlar.Checked);
             gridView.BestFitColumns();
-            gridView.Columns["Mesaj"].Width = 560; // BestFit uzun metni tek satıra sığdırmaya çalışır; sabit genişlikte alt satıra kaysın.
+            MesajSutununuGenislet();
             ButonlariGuncelle();
         }
         catch (Exception ex)

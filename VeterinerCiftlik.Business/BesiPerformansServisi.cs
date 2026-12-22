@@ -1,5 +1,6 @@
 using VeterinerCiftlik.DataAccess;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.Business;
 
@@ -10,7 +11,11 @@ namespace VeterinerCiftlik.Business;
 public class BesiPerformansServisi
 {
     /// <param name="grupId">Doluysa sadece dönem içinde bu grupta bulunmuş hayvanlar listelenir.</param>
-    public List<BesiPerformansSatiri> Hesapla(DateTime baslangic, DateTime bitis, int? grupId = null)
+    /// <param name="sadeceBesiGruplari">
+    /// Grup seçilmemişse: true ise sadece şu an besi amaçlı bir grupta olan hayvanlar listelenir
+    /// (sağmal inek, at gibi hayvanların kilo artışı besi performansı sayılmaz).
+    /// </param>
+    public List<BesiPerformansSatiri> Hesapla(DateTime baslangic, DateTime bitis, int? grupId = null, bool sadeceBesiGruplari = false)
     {
         baslangic = baslangic.Date;
         bitis = bitis.Date;
@@ -20,6 +25,8 @@ public class BesiPerformansServisi
         // Hesap için gereken tüm kayıtlar bir kez okunur, gerisi bellekte yapılır.
         using var isBirimi = new IsBirimi();
         List<Hayvan> hayvanlar = isBirimi.Repo<Hayvan>().Listele(h => h.GirisTarihi <= bitis, h => h.HayvanTuru, h => h.Grup);
+        if (grupId is null && sadeceBesiGruplari)
+            hayvanlar = hayvanlar.Where(h => h.Grup?.Amac == GrupAmaci.Besi).ToList();
         ILookup<int, Tartim> tartimlar = isBirimi.Repo<Tartim>().Listele(t => t.Tarih <= bitis).ToLookup(t => t.HayvanId);
         // Alt sınır yok: ölçüm aralığı dönem başından önceki son tartımdan başlayabilir,
         // o aradaki yem de artışa katkı yaptığı için sayılmalıdır.

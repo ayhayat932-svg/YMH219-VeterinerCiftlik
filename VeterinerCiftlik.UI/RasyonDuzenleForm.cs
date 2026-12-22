@@ -62,6 +62,12 @@ public partial class RasyonDuzenleForm : DuzenlemeFormTemel
         _colMaliyet.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
         _colMaliyet.DisplayFormat.FormatString = "n2";
         _colMaliyet.Summary.Add(SummaryItemType.Sum, "Maliyet", "Toplam: {0:n2} TL");
+        // Hesaplanan (unbound) sütunun toplamı satır yokken boş gelir; "Toplam: TL" yerine 0,00 yazılsın.
+        gvSatirlar.CustomDrawFooterCell += (_, e) =>
+        {
+            if (e.Column == _colMaliyet && e.Info.Value is null)
+                e.Info.DisplayText = string.Format("Toplam: {0:n2} TL", 0m);
+        };
 
         gvSatirlar.CustomUnboundColumnData += GvSatirlar_CustomUnboundColumnData;
         gvSatirlar.ValidateRow += GvSatirlar_ValidateRow;

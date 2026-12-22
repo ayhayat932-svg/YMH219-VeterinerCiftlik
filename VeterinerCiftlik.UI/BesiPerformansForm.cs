@@ -51,6 +51,14 @@ public partial class BesiPerformansForm : XtraForm
         SutunEkle("KiloBasinaMaliyet", "1 kg Artış Maliyeti", "{0:n2} TL");
         gridView.CustomSummaryCalculate += GridView_CustomSummaryCalculate;
 
+        // Varsayılan: sadece besi grupları (grup seçilirse o grup gösterilir).
+        _chkSadeceBesi = new CheckEdit { Name = "chkSadeceBesi", Text = "Sadece besi grupları", Checked = true, AutoSizeInLayoutControl = true };
+        _chkSadeceBesi.Properties.AutoWidth = true;
+        _chkSadeceBesi.Location = new Point(btnRapor.Right + 16, lkpGrup.Top + (lkpGrup.Height - _chkSadeceBesi.Height) / 2);
+        _chkSadeceBesi.CheckedChanged += (_, _) => Hesapla();
+        pnlUst.Controls.Add(_chkSadeceBesi);
+        lkpGrup.EditValueChanged += (_, _) => _chkSadeceBesi.Enabled = lkpGrup.EditValue is null;
+
         dtBaslangic.EditValue = DateTime.Today.AddDays(-30);
         dtBitis.EditValue = DateTime.Today;
         dtBaslangic.Properties.MaxValue = DateTime.Today;
@@ -95,7 +103,7 @@ public partial class BesiPerformansForm : XtraForm
 
         try
         {
-            _satirlar = _servis.Hesapla(baslangic, bitis, lkpGrup.EditValue as int?);
+            _satirlar = _servis.Hesapla(baslangic, bitis, lkpGrup.EditValue as int?, _chkSadeceBesi.Checked);
             (_hesaplananBaslangic, _hesaplananBitis) = (baslangic, bitis);
             _hesaplananGrup = (lkpGrup.GetSelectedDataRow() as Grup)?.Ad;
 
@@ -115,6 +123,8 @@ public partial class BesiPerformansForm : XtraForm
         if (e.Item is GridSummaryItem { FieldName: "YemDonusumOrani" } && e.SummaryProcess == CustomSummaryProcess.Finalize)
             e.TotalValue = BesiPerformansServisi.SuruYemDonusumOrani(_satirlar);
     }
+
+    private readonly CheckEdit _chkSadeceBesi;
 
     private void BtnHesapla_Click(object sender, EventArgs e) => Hesapla();
 
