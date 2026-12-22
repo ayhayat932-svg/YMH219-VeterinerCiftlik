@@ -5,17 +5,11 @@ namespace VeterinerCiftlik.DataAccess;
 /// <summary>
 /// Bağlantı dizesini repoya girmeyen appsettings.json dosyasından okur.
 /// Böylece veritabanı adresi koda gömülmez; her geliştirici kendi dosyasını kullanır.
-/// Dosya yoksa (ör. hazır paketten çalıştırılınca) bilgisayardaki LocalDB varsayılan olarak kullanılır;
-/// yapay zeka ve e-posta ayarları da olmadığı için o özellikler kapalı kalır.
 /// </summary>
 public static class BaglantiAyarlari
 {
     private const string AyarDosyasi = "appsettings.json";
     private const string BaglantiAdi = "VeterinerCiftlik";
-
-    /// <summary>appsettings.json yoksa kullanılan bağlantı: SQL Server LocalDB üzerinde VeterinerCiftlik veritabanı.</summary>
-    public const string VarsayilanBaglanti =
-        @"Server=(localdb)\MSSQLLocalDB;Database=VeterinerCiftlik;Trusted_Connection=True;TrustServerCertificate=True";
 
     // Lazy: ayar dosyası ilk ihtiyaç duyulduğunda bir kez okunur, sonra hafızada tutulur.
     private static readonly Lazy<IConfiguration> _ayarlar = new(AyarlariYukle);
@@ -27,7 +21,11 @@ public static class BaglantiAyarlari
         get
         {
             string? deger = Ayarlar.GetConnectionString(BaglantiAdi);
-            return string.IsNullOrWhiteSpace(deger) ? VarsayilanBaglanti : deger;
+            if (string.IsNullOrWhiteSpace(deger))
+                throw new InvalidOperationException(
+                    $"Veritabanı bağlantısı tanımlı değil. appsettings.ornek.json dosyasını {AyarDosyasi} adıyla kopyalayın ve " +
+                    $"\"ConnectionStrings\" bölümündeki \"{BaglantiAdi}\" satırına bağlantı dizesini yazın (README, Kurulum).");
+            return deger;
         }
     }
 
@@ -39,7 +37,7 @@ public static class BaglantiAyarlari
 
         string? klasor = adaylar.FirstOrDefault(k => File.Exists(Path.Combine(k, AyarDosyasi)));
         if (klasor is null)
-            return new ConfigurationBuilder().Build(); // Boş ayar: varsayılan bağlantı kullanılır.
+            return new ConfigurationBuilder().Build(); // Boş ayar: bağlantı istendiğinde açıklayıcı hata verilir.
 
         return new ConfigurationBuilder()
             .SetBasePath(klasor)

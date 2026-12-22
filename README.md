@@ -40,15 +40,17 @@ VeterinerCiftlik.Entities    → Tablo sınıfları ve enum'lar
 Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinForms.
 
 1. Repoyu klonlayın ve Visual Studio ile `VeterinerCiftlik.sln` dosyasını açın.
-2. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
+2. Bağlantı dizesi repoya dahil **değildir**. Örnek ayar dosyasını `appsettings.json` adıyla kopyalayın
+   (bu dosya `.gitignore` ile repodan hariç tutulur):
+   ```powershell
+   Copy-Item VeterinerCiftlik.UI\appsettings.ornek.json VeterinerCiftlik.UI\appsettings.json
+   ```
+3. `appsettings.json` içinde `ConnectionStrings` bölümündeki `VeterinerCiftlik` satırına kendi SQL Server
+   bağlantı dizenizi yazın. LocalDB için sunucu adı `(localdb)\MSSQLLocalDB`, kimlik doğrulama Windows'tur
+   (JSON içinde `\` işareti `\\` olarak yazılır).
+4. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
 
-Veritabanını program ilk açılışta LocalDB'de kendisi oluşturur; yeni bir migration geldiğinde de kendisi günceller.
-Ayar dosyası olmadan da çalışır. Farklı bir SQL Server, yapay zeka ya da e-posta kullanmak için
-`appsettings.ornek.json` dosyasını kopyalayıp adını `appsettings.json` yapın (bu dosya repoya girmez):
-
-```powershell
-Copy-Item VeterinerCiftlik.UI\appsettings.ornek.json VeterinerCiftlik.UI\appsettings.json
-```
+Veritabanını program ilk açılışta kendisi oluşturur; yeni bir migration geldiğinde de kendisi günceller.
 
 Beklenmeyen hatalar `%LocalAppData%\VeterinerCiftlik\hatalar.log` dosyasına yazılır.
 
