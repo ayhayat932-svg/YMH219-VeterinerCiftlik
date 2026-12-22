@@ -10,6 +10,11 @@
     <PackageReference Include="Anthropic" Version="13.20.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Test projesi, dışarıya kapalı (internal) kuralları da sınayabilsin. -->
+    <InternalsVisibleTo Include="VeterinerCiftlik.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

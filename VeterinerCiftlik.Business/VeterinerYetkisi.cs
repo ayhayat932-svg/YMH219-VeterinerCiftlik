@@ -108,14 +108,14 @@ public static class VeterinerYetkisi
 
     // ---- Şifre özeti: "pbkdf2-sha256$tekrar$tuz$özet" ----
 
-    private static string Ozetle(string sifre)
+    internal static string Ozetle(string sifre)
     {
         byte[] tuz = RandomNumberGenerator.GetBytes(16);
         byte[] ozet = Rfc2898DeriveBytes.Pbkdf2(sifre, tuz, Tekrar, HashAlgorithmName.SHA256, 32);
         return $"pbkdf2-sha256${Tekrar}${Convert.ToBase64String(tuz)}${Convert.ToBase64String(ozet)}";
     }
 
-    private static bool Dogrula(string sifre, string kayitli)
+    internal static bool Dogrula(string sifre, string kayitli)
     {
         string[] p = kayitli.Split('$');
         if (p.Length != 4 || p[0] != "pbkdf2-sha256" || !int.TryParse(p[1], out int tekrar))
