@@ -4,10 +4,20 @@ Nesne Tabanlı Programlama (YMH219) dersi bireysel dönem projesi.
 
 Büyükbaş, küçükbaş, kanatlı (tavuk) ve at yetiştiren, **besi odaklı** tek bir çiftliğin yönetimi için masaüstü uygulaması. Hayvan kayıtları, grup bazlı yemleme, tartım ile canlı ağırlık artışı, yem dönüşüm oranı, süt, sağlık ve aşı takibi yapılır. Yapay zeka destekli bir veteriner asistanı ve kural tabanlı bir uyarı sistemi bulunur.
 
+## Ekran Görüntüleri
+
+Görüntülerdeki kayıtlar örnek veridir.
+
+| | |
+|---|---|
+| **Hayvanlar** ![Hayvanlar](docs/ekranlar/hayvanlar.png) | **Süt kayıtları ve verim grafiği** ![Süt kayıtları](docs/ekranlar/sut.png) |
+| **Tartımlar ve ağırlık grafiği** ![Tartımlar](docs/ekranlar/tartim.png) | **Besi performansı** ![Besi performansı](docs/ekranlar/besi.png) |
+| **Sağlık kayıtları (veteriner kilidi)** ![Sağlık kayıtları](docs/ekranlar/saglik.png) | **Uyarılar** ![Uyarılar](docs/ekranlar/uyarilar.png) |
+
 ## Teknolojiler
 
 - C# / .NET, **Windows Forms**
-- **DevExpress** WinForms bileşenleri (Ribbon, Grid, Layout, XtraReports)
+- **DevExpress** WinForms bileşenleri (Ribbon, Grid, Layout, Chart, XtraReports)
 - **SQL Server LocalDB** + **Entity Framework Core** (Code-First)
 - Yapay zeka: LLM API (HttpClient ile)
 
@@ -30,17 +40,26 @@ VeterinerCiftlik.Entities    → Tablo sınıfları ve enum'lar
 Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinForms.
 
 1. Repoyu klonlayın ve Visual Studio ile `VeterinerCiftlik.sln` dosyasını açın.
-2. Bağlantı dizesi repoya dahil **değildir**. `VeterinerCiftlik.UI` klasöründeki
-   `appsettings.ornek.json` dosyasını kopyalayıp adını `appsettings.json` yapın:
-   ```powershell
-   Copy-Item VeterinerCiftlik.UI\appsettings.ornek.json VeterinerCiftlik.UI\appsettings.json
-   ```
-3. Solution klasöründe terminal açıp EF Core aracını yükleyin ve veritabanını oluşturun:
-   ```powershell
-   dotnet tool restore
-   dotnet ef database update --project VeterinerCiftlik.DataAccess --startup-project VeterinerCiftlik.UI
-   ```
-4. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
+2. `VeterinerCiftlik.UI` projesini başlangıç projesi yapıp çalıştırın.
+
+Veritabanını program ilk açılışta LocalDB'de kendisi oluşturur; yeni bir migration geldiğinde de kendisi günceller.
+Ayar dosyası olmadan da çalışır. Farklı bir SQL Server, yapay zeka ya da e-posta kullanmak için
+`appsettings.ornek.json` dosyasını kopyalayıp adını `appsettings.json` yapın (bu dosya repoya girmez):
+
+```powershell
+Copy-Item VeterinerCiftlik.UI\appsettings.ornek.json VeterinerCiftlik.UI\appsettings.json
+```
+
+Beklenmeyen hatalar `%LocalAppData%\VeterinerCiftlik\hatalar.log` dosyasına yazılır.
+
+### Testler
+
+İş kurallarının birim testleri (xUnit) `VeterinerCiftlik.Tests` projesindedir. Uyarı kuralları (kilo kaybı, düşük verim,
+süt düşüşü, eksik yemleme), entity doğrulamaları ve veteriner şifresi veritabanı olmadan sınanır:
+
+```powershell
+dotnet test VeterinerCiftlik.Tests
+```
 
 ### Yapay zeka kurulumu (isteğe bağlı)
 
@@ -122,4 +141,8 @@ Aşı hatırlatmaları her zaman uygulamada (Sağlık > Aşı Hatırlatmaları v
 - [x] Yapay zeka altyapısı (`IYapayZekaServisi`: Gemini ve Claude) ve Veteriner Asistanı sohbet ekranı
 - [x] Uyarılara yapay zeka yorumu (açılışta otomatik, her uyarının altında)
 - [x] Haftalık yapay zeka raporu (açılışta 7 günde bir) ve hayvan raporu
+- [x] Süt ve tartım ekranlarında seçili hayvanın zaman grafiği
+- [x] İlk açılışta otomatik veritabanı kurulumu, Türkçe hata mesajları ve hata günlüğü
+- [x] Küçük ekrana uyum: pencere alçaksa şerit tek satıra iner
+- [x] Birim testleri
 - [ ] (Bonus) Kamera modülü
