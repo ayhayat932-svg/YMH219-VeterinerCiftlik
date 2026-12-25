@@ -75,6 +75,8 @@ public class BesiPerformansServisi
                 Adet = hayvan.Adet,
                 Tur = hayvan.HayvanTuru.Ad,
                 Grup = hayvan.Grup?.Ad,
+                Kategori = hayvan.HayvanTuru.Kategori,
+                BesiGrubunda = hayvan.Grup?.Amac == GrupAmaci.Besi,
                 BaslangicTarihi = bas.Tarih,
                 BaslangicKilo = bas.Kilo,
                 BitisTarihi = son.Tarih,

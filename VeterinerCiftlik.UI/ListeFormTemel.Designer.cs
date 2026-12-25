@@ -109,11 +109,6 @@ namespace VeterinerCiftlik.UI
             gridView.Name = "gridView";
             gridView.OptionsBehavior.AutoExpandAllGroups = true;
             gridView.OptionsBehavior.Editable = false;
-            gridView.OptionsFind.AlwaysVisible = true;
-            gridView.OptionsFind.FindNullPrompt = "Aranacak metni yazın...";
-            gridView.OptionsFind.ShowClearButton = false;
-            gridView.OptionsFind.ShowCloseButton = false;
-            gridView.OptionsFind.ShowFindButton = false;
             gridView.OptionsView.ShowFooter = true;
             gridView.FocusedRowObjectChanged += GridView_FocusedRowObjectChanged;
             gridView.DoubleClick += GridView_DoubleClick;

@@ -1,7 +1,5 @@
-using DevExpress.LookAndFeel;
 using DevExpress.Utils;
 using DevExpress.XtraEditors.Repository;
-using DevExpress.XtraGrid.Views.Grid;
 using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
 using VeterinerCiftlik.Entities.Enums;
@@ -33,7 +31,6 @@ public class TohumlamaListeForm : HayvanSecimliListeFormTemel
 
         SutunEkle("Durum", "Gebelik Durumu");
         TarihSutunuEkle("BeklenenDogum", "Beklenen Doğum");
-        Grid.RowCellStyle += Grid_RowCellStyle;
     }
 
     protected override string KayitlarAdi => "Tohumlamaları";
@@ -48,13 +45,12 @@ public class TohumlamaListeForm : HayvanSecimliListeFormTemel
 
     protected override void KaydiSil(int id) => _servis.Sil(id);
 
-    /// <summary>Gebe olanlar yeşil ve kalın (temanın "başarılı" rengi).</summary>
-    private void Grid_RowCellStyle(object sender, RowCellStyleEventArgs e)
-    {
-        if (e.Column.FieldName == "Durum" && Grid.GetRow(e.RowHandle) is Tohumlama { GebelikSonucu: GebelikSonucu.Gebe })
+    /// <summary>Gebe yeşil, gebe değil kırmızı, kontrol bekleyen turuncu.</summary>
+    protected override Color? HucreRengi(BaseEntity kayit, string alan) =>
+        alan != "Durum" || kayit is not Tohumlama tohumlama ? null : tohumlama.GebelikSonucu switch
         {
-            e.Appearance.ForeColor = DXSkinColors.ForeColors.Information;
-            e.Appearance.FontStyleDelta = FontStyle.Bold;
-        }
-    }
+            GebelikSonucu.Gebe => Gorunum.Iyi,
+            GebelikSonucu.GebeDegil => Gorunum.Kotu,
+            _ => Gorunum.Dikkat
+        };
 }

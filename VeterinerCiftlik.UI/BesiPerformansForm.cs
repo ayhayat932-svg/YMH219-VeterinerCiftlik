@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using DevExpress.Data;
-using DevExpress.Images;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -29,8 +28,15 @@ public partial class BesiPerformansForm : XtraForm
     public BesiPerformansForm()
     {
         InitializeComponent();
-        btnExcel.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/xaf/action_export_toxls.svg");
-        btnRapor.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/spreadsheet/printpreview.svg");
+        Gorunum.OneCikar(btnHesapla, "icon builder/actions_refresh");
+        Gorunum.IkonVer(btnExcel, "xaf/action_export_toxls");
+        Gorunum.IkonVer(btnRapor, "spreadsheet/printpreview");
+        Gorunum.TabloyuDuzenle(gridView);
+        gridView.RowCellStyle += (_, e) =>
+        {
+            if (e.Column.FieldName is "Artis" or "GunlukArtis" && gridView.GetRow(e.RowHandle) is BesiPerformansSatiri satir)
+                Gorunum.Boya(e, Gorunum.ArtisRengi(satir.GunlukArtis, satir.Kategori, satir.BesiGrubunda));
+        };
 
         SutunEkle("KupeNo", "Hayvan / Sürü").Summary.Add(SummaryItemType.Count, "KupeNo", "{0} kayıt");
         SutunEkle("Adet", "Adet").Summary.Add(SummaryItemType.Sum, "Adet", "{0} hayvan"); // Sürüde kilolar ve yem hayvan başı ortalamadır.
@@ -75,6 +81,7 @@ public partial class BesiPerformansForm : XtraForm
         {
             lkpGrup.Properties.DataSource = new GrupServisi().Listele();
             Hesapla();
+            Gorunum.AramaEkle(pnlUst, gridControl, gridView);
         }
         catch (Exception ex)
         {

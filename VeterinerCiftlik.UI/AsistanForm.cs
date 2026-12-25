@@ -18,6 +18,8 @@ public partial class AsistanForm : XtraForm
     public AsistanForm()
     {
         InitializeComponent();
+        Gorunum.IkonVer(btnTemizle, "icon builder/actions_trash");
+        Gorunum.OneCikar(btnGonder, "icon builder/actions_send");
     }
 
     protected override void OnLoad(EventArgs e)

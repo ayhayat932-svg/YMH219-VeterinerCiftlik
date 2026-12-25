@@ -21,6 +21,10 @@ public partial class AIRaporlariForm : XtraForm
     public AIRaporlariForm()
     {
         InitializeComponent();
+        Gorunum.OneCikar(btnGenel, "icon builder/actions_add");
+        Gorunum.IkonVer(btnHayvan, "icon builder/actions_add");
+        Gorunum.IkonVer(btnSil, "icon builder/actions_trash");
+        Gorunum.IkonVer(btnKopyala, "xaf/action_copy");
 
         GridColumn tarih = gridView.Columns.AddVisible("Tarih", "Tarih");
         tarih.DisplayFormat.FormatType = FormatType.DateTime;

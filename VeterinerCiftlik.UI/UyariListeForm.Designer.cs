@@ -63,7 +63,7 @@ namespace VeterinerCiftlik.UI
             //
             btnKurallar.Location = new System.Drawing.Point(12, 10);
             btnKurallar.Name = "btnKurallar";
-            btnKurallar.Size = new System.Drawing.Size(140, 32);
+            btnKurallar.Size = new System.Drawing.Size(150, 32);
             btnKurallar.TabIndex = 0;
             btnKurallar.Text = "Kuralları Çalıştır";
             btnKurallar.Click += BtnKurallar_Click;
@@ -71,18 +71,18 @@ namespace VeterinerCiftlik.UI
             // btnOkundu
             //
             btnOkundu.Enabled = false;
-            btnOkundu.Location = new System.Drawing.Point(158, 10);
+            btnOkundu.Location = new System.Drawing.Point(168, 10);
             btnOkundu.Name = "btnOkundu";
-            btnOkundu.Size = new System.Drawing.Size(130, 32);
+            btnOkundu.Size = new System.Drawing.Size(146, 32);
             btnOkundu.TabIndex = 1;
             btnOkundu.Text = "Okundu İşaretle";
             btnOkundu.Click += BtnOkundu_Click;
             //
             // btnTumunuOkundu
             //
-            btnTumunuOkundu.Location = new System.Drawing.Point(294, 10);
+            btnTumunuOkundu.Location = new System.Drawing.Point(320, 10);
             btnTumunuOkundu.Name = "btnTumunuOkundu";
-            btnTumunuOkundu.Size = new System.Drawing.Size(140, 32);
+            btnTumunuOkundu.Size = new System.Drawing.Size(168, 32);
             btnTumunuOkundu.TabIndex = 2;
             btnTumunuOkundu.Text = "Tümünü Okundu Yap";
             btnTumunuOkundu.Click += BtnTumunuOkundu_Click;
@@ -90,7 +90,7 @@ namespace VeterinerCiftlik.UI
             // btnSil
             //
             btnSil.Enabled = false;
-            btnSil.Location = new System.Drawing.Point(440, 10);
+            btnSil.Location = new System.Drawing.Point(494, 10);
             btnSil.Name = "btnSil";
             btnSil.Size = new System.Drawing.Size(90, 32);
             btnSil.TabIndex = 3;
@@ -99,18 +99,18 @@ namespace VeterinerCiftlik.UI
             //
             // chkOkunanlar
             //
-            chkOkunanlar.Location = new System.Drawing.Point(548, 15);
+            chkOkunanlar.Location = new System.Drawing.Point(600, 15);
             chkOkunanlar.Name = "chkOkunanlar";
             chkOkunanlar.Properties.Caption = "Okunanları da göster";
-            chkOkunanlar.Size = new System.Drawing.Size(180, 22);
+            chkOkunanlar.Size = new System.Drawing.Size(150, 22);
             chkOkunanlar.TabIndex = 4;
             chkOkunanlar.CheckedChanged += ChkOkunanlar_CheckedChanged;
             //
             // btnYorum
             //
-            btnYorum.Location = new System.Drawing.Point(736, 10);
+            btnYorum.Location = new System.Drawing.Point(760, 10);
             btnYorum.Name = "btnYorum";
-            btnYorum.Size = new System.Drawing.Size(170, 32);
+            btnYorum.Size = new System.Drawing.Size(180, 32);
             btnYorum.TabIndex = 5;
             btnYorum.Text = "Yapay Zeka Yorumu Al";
             btnYorum.Click += BtnYorum_Click;

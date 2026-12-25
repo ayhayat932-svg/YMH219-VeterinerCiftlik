@@ -72,14 +72,14 @@ namespace VeterinerCiftlik.UI
             //
             btnGenel.Location = new System.Drawing.Point(12, 10);
             btnGenel.Name = "btnGenel";
-            btnGenel.Size = new System.Drawing.Size(200, 32);
+            btnGenel.Size = new System.Drawing.Size(224, 32);
             btnGenel.TabIndex = 0;
             btnGenel.Text = "Haftalık Genel Rapor Oluştur";
             btnGenel.Click += BtnGenel_Click;
             //
             // lkpHayvan
             //
-            lkpHayvan.Location = new System.Drawing.Point(230, 14);
+            lkpHayvan.Location = new System.Drawing.Point(254, 14);
             lkpHayvan.Name = "lkpHayvan";
             lkpHayvan.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Clear) });
             lkpHayvan.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("KupeNo", "Hayvan / Sürü"), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Irk", "Irk") });
@@ -93,16 +93,16 @@ namespace VeterinerCiftlik.UI
             //
             // btnHayvan
             //
-            btnHayvan.Location = new System.Drawing.Point(396, 10);
+            btnHayvan.Location = new System.Drawing.Point(420, 10);
             btnHayvan.Name = "btnHayvan";
-            btnHayvan.Size = new System.Drawing.Size(170, 32);
+            btnHayvan.Size = new System.Drawing.Size(190, 32);
             btnHayvan.TabIndex = 2;
             btnHayvan.Text = "Hayvan Raporu Oluştur";
             btnHayvan.Click += BtnHayvan_Click;
             //
             // btnSil
             //
-            btnSil.Location = new System.Drawing.Point(584, 10);
+            btnSil.Location = new System.Drawing.Point(628, 10);
             btnSil.Name = "btnSil";
             btnSil.Size = new System.Drawing.Size(90, 32);
             btnSil.TabIndex = 3;
@@ -111,9 +111,9 @@ namespace VeterinerCiftlik.UI
             //
             // btnKopyala
             //
-            btnKopyala.Location = new System.Drawing.Point(680, 10);
+            btnKopyala.Location = new System.Drawing.Point(724, 10);
             btnKopyala.Name = "btnKopyala";
-            btnKopyala.Size = new System.Drawing.Size(130, 32);
+            btnKopyala.Size = new System.Drawing.Size(146, 32);
             btnKopyala.TabIndex = 4;
             btnKopyala.Text = "Panoya Kopyala";
             btnKopyala.Click += BtnKopyala_Click;

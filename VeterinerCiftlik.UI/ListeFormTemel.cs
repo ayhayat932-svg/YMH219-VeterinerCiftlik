@@ -4,6 +4,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
+using DevExpress.XtraGrid.Views.Grid;
 using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
 
@@ -24,6 +25,13 @@ public partial class ListeFormTemel : XtraForm
         InitializeComponent();
         // Sütunları alt sınıf kendisi ekler; grid veriden kendiliğinden sütun (Id, OlusturmaTarihi...) üretmesin.
         gridView.OptionsBehavior.AutoPopulateColumns = false;
+        Gorunum.TabloyuDuzenle(gridView);
+        gridView.RowCellStyle += GridView_RowCellStyle;
+
+        Gorunum.OneCikar(btnYeni, "icon builder/actions_add");
+        Gorunum.IkonVer(btnDuzenle, "icon builder/actions_edit");
+        Gorunum.IkonVer(btnSil, "icon builder/actions_trash");
+        Gorunum.IkonVer(btnYenile, "icon builder/actions_refresh");
     }
 
     // ---- Alt sınıfların dolduracağı metotlar ----
@@ -35,7 +43,14 @@ public partial class ListeFormTemel : XtraForm
 
     protected virtual void KaydiSil(int id) => throw new NotImplementedException();
 
-    /// <summary>Alt sınıfların gridi özelleştirebilmesi için (ör. satır renklendirme).</summary>
+    /// <summary>
+    /// Hücrenin yazı rengi; null ise normal. Alt sınıf anlam taşıyan değerleri renklendirir
+    /// (ör. tartımda kilo kaybı kırmızı). Renkler <see cref="Gorunum"/>'den alınır.
+    /// </summary>
+    /// <param name="alan">Sütunun property adı.</param>
+    protected virtual Color? HucreRengi(BaseEntity kayit, string alan) => null;
+
+    /// <summary>Alt sınıfların gridi özelleştirebilmesi için.</summary>
     protected DevExpress.XtraGrid.Views.Grid.GridView Grid => gridView;
 
     /// <summary>
@@ -89,7 +104,7 @@ public partial class ListeFormTemel : XtraForm
         _lblKilit.Appearance.ForeColor = veteriner
             ? DevExpress.LookAndFeel.DXSkinColors.ForeColors.Information
             : DevExpress.LookAndFeel.DXSkinColors.ForeColors.Warning;
-        int sag = pnlUst.Controls.Cast<Control>().Where(c => c != _lblKilit).Max(c => c.Right);
+        int sag = pnlUst.Controls.Cast<Control>().Where(c => c != _lblKilit && c is not SearchControl).Max(c => c.Right);
         _lblKilit.Location = new Point(sag + 30, (pnlUst.Height - _lblKilit.Height) / 2);
     }
 
@@ -149,7 +164,7 @@ public partial class ListeFormTemel : XtraForm
 
         // İlk sütunun altında toplam kayıt sayısı görünür.
         if (gridView.Columns.Count == 1)
-            sutun.Summary.Add(SummaryItemType.Count, alan, "Toplam: {0}");
+            sutun.Summary.Add(SummaryItemType.Count, alan, "{0} kayıt");
 
         return sutun;
     }
@@ -180,6 +195,7 @@ public partial class ListeFormTemel : XtraForm
 
         ListeyiYenile();
         KilitDurumunuGoster();
+        Gorunum.AramaEkle(pnlUst, gridControl, gridView);
         _yuklendi = true;
     }
 
@@ -267,6 +283,12 @@ public partial class ListeFormTemel : XtraForm
         }
 
         ListeyiYenile();
+    }
+
+    private void GridView_RowCellStyle(object sender, RowCellStyleEventArgs e)
+    {
+        if (gridView.GetRow(e.RowHandle) is BaseEntity kayit)
+            Gorunum.Boya(e, HucreRengi(kayit, e.Column.FieldName));
     }
 
     private void GridView_DoubleClick(object sender, EventArgs e)

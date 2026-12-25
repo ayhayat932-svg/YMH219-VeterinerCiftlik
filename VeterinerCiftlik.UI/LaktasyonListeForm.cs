@@ -36,6 +36,10 @@ public class LaktasyonListeForm : HayvanSecimliListeFormTemel
 
     protected override string KayitlarAdi => "Laktasyonları";
 
+    /// <summary>Süren laktasyon ("Devam ediyor") yeşil.</summary>
+    protected override Color? HucreRengi(BaseEntity kayit, string alan) =>
+        alan == "Bitis" && kayit is Laktasyon { DevamEdiyor: true } ? Gorunum.Iyi : null;
+
     protected override IReadOnlyList<BaseEntity> HayvaninKayitlari(int hayvanId) => _servis.HayvanaGoreListele(hayvanId);
 
     protected override DuzenlemeFormTemel HayvanFormuOlustur(int? kayitId, int? hayvanId) =>

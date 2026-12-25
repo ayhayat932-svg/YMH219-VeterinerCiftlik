@@ -43,6 +43,10 @@ public class YemListeForm : ListeFormTemel
     protected override IReadOnlyList<BaseEntity> VerileriGetir() =>
         SeciliKategori is HayvanKategorisi k ? _servis.KategoriyeUygunlar(k) : _servis.Listele();
 
+    /// <summary>Stoğu biten yem kırmızı.</summary>
+    protected override Color? HucreRengi(BaseEntity kayit, string alan) =>
+        alan == "Stok" && kayit is Yem { Stok: <= 0 } ? Gorunum.Kotu : null;
+
     /// <summary>Filtre seçiliyken "Yeni": yem formunda o kategori önceden seçili gelir.</summary>
     protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) =>
         new YemDuzenleForm(kayitId, kayitId is null ? SeciliKategori : null);

@@ -1,3 +1,5 @@
+using VeterinerCiftlik.Entities.Enums;
+
 namespace VeterinerCiftlik.Business;
 
 /// <summary>
@@ -9,6 +11,10 @@ public class BesiPerformansSatiri
     public string KupeNo { get; init; } = "";
     public string Tur { get; init; } = "";
     public string? Grup { get; init; }
+
+    /// <summary>Günlük artışın yeterli olup olmadığı (renk) kategoriye ve grubun besi grubu olmasına bağlıdır.</summary>
+    public HayvanKategorisi Kategori { get; init; }
+    public bool BesiGrubunda { get; init; }
 
     /// <summary>
     /// Satırdaki hayvan sayısı: tek hayvanda 1, kanatlı sürüde sürünün adedi.

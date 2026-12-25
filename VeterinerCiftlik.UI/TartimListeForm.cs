@@ -38,6 +38,12 @@ public class TartimListeForm : HayvanSecimliListeFormTemel
 
     protected override string KayitlarAdi => "Tartımları";
 
+    /// <summary>Kilo kaybı kırmızı, yeterli artış yeşil; besi grubundaki hayvanda yavaş artış turuncu.</summary>
+    protected override Color? HucreRengi(BaseEntity kayit, string alan) =>
+        alan == "GunlukArtis" && kayit is Tartim tartim
+            ? Gorunum.ArtisRengi(tartim.GunlukArtis, SeciliKategori, besi: SeciliHayvan?.Grup?.Amac == GrupAmaci.Besi)
+            : null;
+
     /// <summary>Kanatlı sürüde tek tek tartılmaz, hayvan başı ortalama girilir.</summary>
     protected override void KategoriyeGoreDuzenle(HayvanKategorisi? kategori)
     {

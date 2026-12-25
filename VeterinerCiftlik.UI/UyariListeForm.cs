@@ -1,4 +1,3 @@
-using DevExpress.LookAndFeel;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
@@ -25,6 +24,12 @@ public partial class UyariListeForm : XtraForm
     public UyariListeForm()
     {
         InitializeComponent();
+        Gorunum.TabloyuDuzenle(gridView);
+        Gorunum.OneCikar(btnKurallar, "icon builder/actions_refresh");
+        Gorunum.IkonVer(btnOkundu, "icon builder/actions_check");
+        Gorunum.IkonVer(btnTumunuOkundu, "icon builder/actions_checkcircled");
+        Gorunum.IkonVer(btnSil, "icon builder/actions_trash");
+        Gorunum.IkonVer(btnYorum, "icon builder/actions_comment");
         gridControl.Resize += (_, _) => { if (gridControl.DataSource is not null) MesajSutununuGenislet(); };
 
         TarihSutunuEkle("Tarih", "Tarih");
@@ -65,8 +70,10 @@ public partial class UyariListeForm : XtraForm
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        if (!DesignMode)
-            ListeyiYenile();
+        if (DesignMode)
+            return;
+        ListeyiYenile();
+        Gorunum.AramaEkle(pnlUst, gridControl, gridView);
     }
 
     /// <summary>
@@ -118,22 +125,17 @@ public partial class UyariListeForm : XtraForm
 
     // ---- Görünüm ----
 
-    /// <summary>Okunmamış uyarılar kalın; önem sütunu yüksek/kritikte kırmızı, ortada turuncu.</summary>
+    /// <summary>Önem renkli ve kalın; okunmamış uyarıların türü ve hayvanı da kalın (uzun metin normal kalır, okunaklı olsun).</summary>
     private void GridView_RowCellStyle(object sender, RowCellStyleEventArgs e)
     {
         if (gridView.GetRow(e.RowHandle) is not Uyari uyari)
             return;
 
-        if (!uyari.OkunduMu)
+        if (!uyari.OkunduMu && e.Column.FieldName is "Tur" or "Hayvan.KupeNo")
             e.Appearance.FontStyleDelta = FontStyle.Bold;
 
         if (e.Column.FieldName == "OnemDerecesi")
-        {
-            if (uyari.OnemDerecesi >= OnemDerecesi.Yuksek)
-                e.Appearance.ForeColor = DXSkinColors.ForeColors.Critical;
-            else if (uyari.OnemDerecesi == OnemDerecesi.Orta)
-                e.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
-        }
+            Gorunum.Boya(e, Gorunum.OnemRengi(uyari.OnemDerecesi));
     }
 
     private void GridView_CalcPreviewText(object sender, CalcPreviewTextEventArgs e)

@@ -59,7 +59,16 @@ public class HayvanSecimliListeFormTemel : ListeFormTemel
 
     protected int? SeciliHayvanId => _lkpHayvan.EditValue as int?;
 
+    protected Hayvan? SeciliHayvan => _lkpHayvan.GetSelectedDataRow() as Hayvan;
+
     protected override bool YeniEklenebilir => SeciliHayvanId is not null;
+
+    /// <summary>Kategoriyi ve hayvanı seçer; başka ekrandan (ör. ana sayfadaki uyarıdan) doğrudan bu hayvana gelmek için.</summary>
+    public void HayvaniGoster(Hayvan hayvan)
+    {
+        _cmbKategori.EditValue = hayvan.HayvanTuru.Kategori;
+        _lkpHayvan.EditValue = hayvan.Id;
+    }
 
     // ---- Alt sınıfların dolduracağı metotlar ----
 
@@ -96,6 +105,7 @@ public class HayvanSecimliListeFormTemel : ListeFormTemel
 
         var seri = new Series(baslik, ViewType.Line) { ArgumentScaleType = ScaleType.DateTime };
         var gorunum = (LineSeriesView)seri.View;
+        gorunum.Color = Gorunum.GrafikRengi;
         gorunum.MarkerVisibility = DevExpress.Utils.DefaultBoolean.True;
         gorunum.LineMarkerOptions.Size = 6;
         seri.CrosshairLabelPattern = "{A:dd.MM.yyyy}: {V:n2} " + birim; // Fareyle üzerine gelince değer görünür.

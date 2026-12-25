@@ -35,7 +35,7 @@ public class AsiHatirlatmalariForm : XtraForm
         _view = new GridView(_grid);
         _grid.MainView = _view;
         _view.OptionsBehavior.Editable = false;
-        _view.OptionsView.ShowGroupPanel = false;
+        Gorunum.TabloyuDuzenle(_view);
         _view.OptionsView.RowAutoHeight = true;
         _view.OptionsBehavior.AutoPopulateColumns = false;
         Sutun("Tarih", "Bildirim Zamanı", "dd.MM.yyyy HH:mm", 130);
@@ -56,7 +56,8 @@ public class AsiHatirlatmalariForm : XtraForm
         _view.FocusedRowObjectChanged += (_, _) => SeciliyiGoster();
 
         // Üst şerit: buton + açıklama
-        var ust = new PanelControl { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6) };
+        var ust = new PanelControl { Dock = DockStyle.Top, Height = 48, Padding = new Padding(12, 8, 6, 8), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
+        Gorunum.OneCikar(_btnKontrol, "icon builder/actions_refresh");
         _btnKontrol.Click += async (_, _) => await KontrolEtAsync();
         ust.Controls.Add(_lblBilgi);
         ust.Controls.Add(new PanelControl { Dock = DockStyle.Left, Width = 10, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder });

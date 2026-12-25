@@ -22,6 +22,7 @@ public partial class DuzenlemeFormTemel : XtraForm
     protected DuzenlemeFormTemel(int? kayitId)
     {
         InitializeComponent();
+        Gorunum.OneCikar(btnKaydet, "icon builder/actions_check");
         KayitId = kayitId;
     }
 

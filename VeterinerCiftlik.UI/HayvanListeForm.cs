@@ -72,6 +72,13 @@ public class HayvanListeForm : ListeFormTemel
     protected override IReadOnlyList<BaseEntity> VerileriGetir() =>
         SeciliKategori is HayvanKategorisi k ? _servis.KategoriyeGoreListele(k) : _servis.Listele();
 
+    protected override Color? HucreRengi(BaseEntity kayit, string alan) => (alan, kayit) switch
+    {
+        ("Durum", Hayvan { Durum: HayvanDurumu.Satildi }) => Gorunum.Dikkat,
+        ("Durum", Hayvan { Durum: HayvanDurumu.Oldu }) => Gorunum.Kotu,
+        _ => null
+    };
+
     protected override DuzenlemeFormTemel DuzenlemeFormuOlustur(int? kayitId) =>
         new HayvanDuzenleForm(kayitId, kayitId is null ? SeciliKategori : null);
 
