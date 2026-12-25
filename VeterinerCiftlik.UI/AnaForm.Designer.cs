@@ -30,6 +30,7 @@ namespace VeterinerCiftlik.UI
         {
             components = new System.ComponentModel.Container();
             ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
+            btnAnaSayfa = new DevExpress.XtraBars.BarButtonItem();
             btnHayvanlar = new DevExpress.XtraBars.BarButtonItem();
             btnGruplar = new DevExpress.XtraBars.BarButtonItem();
             btnPadoklar = new DevExpress.XtraBars.BarButtonItem();
@@ -55,6 +56,7 @@ namespace VeterinerCiftlik.UI
             lblDurum = new DevExpress.XtraBars.BarStaticItem();
             lblTarih = new DevExpress.XtraBars.BarStaticItem();
             pageKayitlar = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            grpGenel = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             grpHayvan = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             pageBesi = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpBesiTakibi = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
@@ -75,15 +77,22 @@ namespace VeterinerCiftlik.UI
             // ribbon
             //
             ribbon.ExpandCollapseItem.Id = 0;
-            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi, btnLaktasyonlar, btnTohumlamalar, btnAsiProgrami, btnAsiHatirlatmalari, btnVeterinerGirisi, btnSifreDegistir });
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnHayvanlar, btnGruplar, btnPadoklar, btnHayvanTurleri, btnTartimlar, btnYemlemeler, btnSutKayitlari, btnYemler, btnRasyonlar, btnSaglikKayitlari, btnAsiKayitlari, btnAsistan, btnUyarilar, btnRaporlar, lblDurum, lblTarih, btnBesiPerformansi, btnLaktasyonlar, btnTohumlamalar, btnAsiProgrami, btnAsiHatirlatmalari, btnVeterinerGirisi, btnSifreDegistir, btnAnaSayfa });
             ribbon.Location = new System.Drawing.Point(0, 0);
-            ribbon.MaxItemId = 24;
+            ribbon.MaxItemId = 25;
             ribbon.Name = "ribbon";
             ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { pageKayitlar, pageBesi, pageSut, pageSaglik, pageYapayZeka });
             ribbon.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
             ribbon.Size = new System.Drawing.Size(1200, 158);
             ribbon.StatusBar = ribbonStatusBar;
             ribbon.ItemClick += Ribbon_ItemClick;
+            //
+            // btnAnaSayfa
+            //
+            btnAnaSayfa.Caption = "Ana Sayfa";
+            btnAnaSayfa.Id = 24;
+            btnAnaSayfa.Name = "btnAnaSayfa";
+            btnAnaSayfa.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             //
             // btnHayvanlar
             //
@@ -248,9 +257,15 @@ namespace VeterinerCiftlik.UI
             //
             // pageKayitlar
             //
-            pageKayitlar.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpHayvan });
+            pageKayitlar.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpGenel, grpHayvan });
             pageKayitlar.Name = "pageKayitlar";
             pageKayitlar.Text = "Kayıtlar";
+            //
+            // grpGenel
+            //
+            grpGenel.ItemLinks.Add(btnAnaSayfa);
+            grpGenel.Name = "grpGenel";
+            grpGenel.Text = "Genel";
             //
             // grpHayvan
             //
@@ -378,6 +393,8 @@ namespace VeterinerCiftlik.UI
 
         private DevExpress.XtraBars.Ribbon.RibbonPage pageKayitlar;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpHayvan;
+        private DevExpress.XtraBars.Ribbon.RibbonPageGroup grpGenel;
+        private DevExpress.XtraBars.BarButtonItem btnAnaSayfa;
         private DevExpress.XtraBars.BarButtonItem btnHayvanlar;
         private DevExpress.XtraBars.BarButtonItem btnGruplar;
         private DevExpress.XtraBars.BarButtonItem btnPadoklar;

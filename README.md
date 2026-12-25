@@ -8,6 +8,10 @@ Büyükbaş, küçükbaş, kanatlı (tavuk) ve at yetiştiren, **besi odaklı** 
 
 Görüntülerdeki kayıtlar örnek veridir.
 
+**Ana sayfa:** hayvan sayısı, bugünkü süt, okunmamış uyarılar ve yaklaşan aşılar tek ekranda
+
+![Ana sayfa](docs/ekranlar/anasayfa.png)
+
 | | |
 |---|---|
 | **Hayvanlar** ![Hayvanlar](docs/ekranlar/hayvanlar.png) | **Süt kayıtları ve verim grafiği** ![Süt kayıtları](docs/ekranlar/sut.png) |
@@ -57,7 +61,7 @@ Beklenmeyen hatalar `%LocalAppData%\VeterinerCiftlik\hatalar.log` dosyasına yaz
 ### Testler
 
 İş kurallarının birim testleri (xUnit) `VeterinerCiftlik.Tests` projesindedir. Uyarı kuralları (kilo kaybı, düşük verim,
-süt düşüşü, eksik yemleme), entity doğrulamaları ve veteriner şifresi veritabanı olmadan sınanır:
+süt düşüşü, eksik yemleme), entity doğrulamaları, ana sayfa özeti ve veteriner şifresi veritabanı olmadan sınanır:
 
 ```powershell
 dotnet test VeterinerCiftlik.Tests
@@ -146,5 +150,7 @@ Aşı hatırlatmaları her zaman uygulamada (Sağlık > Aşı Hatırlatmaları v
 - [x] Süt ve tartım ekranlarında seçili hayvanın zaman grafiği
 - [x] İlk açılışta otomatik veritabanı kurulumu, Türkçe hata mesajları ve hata günlüğü
 - [x] Küçük ekrana uyum: pencere alçaksa şerit tek satıra iner
+- [x] Ana sayfa: özet kartları, son 30 günün süt grafiği, türlere göre hayvan sayısı ve okunmamış uyarılar; karta ya da uyarıya tıklayınca ilgili ekran açılır
+- [x] Anlamlı renkler: kilo kaybı kırmızı, yavaş artış turuncu, yeterli artış yeşil; gebelik ve hayvan durumu renkli
 - [x] Birim testleri
 - [ ] (Bonus) Kamera modülü

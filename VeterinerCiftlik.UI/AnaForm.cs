@@ -1,10 +1,10 @@
-using DevExpress.Images;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
 using VeterinerCiftlik.Business;
 using VeterinerCiftlik.Entities;
+using VeterinerCiftlik.Entities.Enums;
 
 namespace VeterinerCiftlik.UI;
 
@@ -26,6 +26,7 @@ public partial class AnaForm : RibbonForm
         InitializeComponent();
         _ekranlar = new Dictionary<BarItem, Action>
         {
+            [btnAnaSayfa] = AnaSayfayiAc,
             [btnHayvanlar] = FormAc<HayvanListeForm>,
             [btnGruplar] = FormAc<GrupListeForm>,
             [btnPadoklar] = FormAc<PadokListeForm>,
@@ -51,6 +52,7 @@ public partial class AnaForm : RibbonForm
         tabbedMdiManager.SelectedPageChanged += (_, _) =>
         {
             (ActiveMdiChild as ListeFormTemel)?.SekmeyeDonuldu();
+            (ActiveMdiChild as AnaSayfaForm)?.Yenile();
             (ActiveMdiChild as UyariListeForm)?.ListeyiYenile();
             (ActiveMdiChild as AIRaporlariForm)?.ListeyiYenile();
             (ActiveMdiChild as AsiHatirlatmalariForm)?.ListeyiYenile();
@@ -64,6 +66,7 @@ public partial class AnaForm : RibbonForm
         // Hangi ekran hangi şerit sekmesinde: açık ekran değişince şerit de o ekranın sekmesine geçer.
         _ekranSayfalari = new Dictionary<Type, RibbonPage>
         {
+            [typeof(AnaSayfaForm)] = pageKayitlar,
             [typeof(HayvanListeForm)] = pageKayitlar, [typeof(GrupListeForm)] = pageKayitlar,
             [typeof(PadokListeForm)] = pageKayitlar, [typeof(HayvanTuruListeForm)] = pageKayitlar,
             [typeof(TartimListeForm)] = pageBesi, [typeof(YemlemeListeForm)] = pageBesi, [typeof(YemListeForm)] = pageBesi,
@@ -155,11 +158,14 @@ public partial class AnaForm : RibbonForm
     {
         base.OnShown(e);
         SeridiEkranaUydur();
+        AnaSayfayiAc();
         var uyariServisi = new UyariServisi();
         try
         {
             int yeni = uyariServisi.KurallariCalistir();
             UyariSayisiniGuncelle();
+            if (yeni > 0)
+                MdiChildren.OfType<AnaSayfaForm>().FirstOrDefault()?.Yenile(); // Az önce üretilen uyarılar da görünsün.
             if (yeni > 0)
                 _bildirim.Show(this, "Yeni uyarılar", $"{yeni} yeni uyarı var. Görmek için tıklayın.");
         }
@@ -293,6 +299,55 @@ public partial class AnaForm : RibbonForm
         }
     }
 
+    // ---- Ana sayfa ----
+
+    private void AnaSayfayiAc()
+    {
+        bool ilkKez = !MdiChildren.OfType<AnaSayfaForm>().Any();
+        FormAc<AnaSayfaForm>();
+        if (!ilkKez)
+            return;
+
+        AnaSayfaForm sayfa = MdiChildren.OfType<AnaSayfaForm>().Single();
+        sayfa.UyariSecildi += (_, uyari) => UyarininKaydiniAc(uyari);
+        sayfa.EkranIstendi += (_, hedef) =>
+        {
+            switch (hedef)
+            {
+                case AnaSayfaHedefi.Hayvanlar: FormAc<HayvanListeForm>(); break;
+                case AnaSayfaHedefi.SutKayitlari: FormAc<SutKaydiListeForm>(); break;
+                case AnaSayfaHedefi.Uyarilar: UyarilariAc(); break;
+                case AnaSayfaHedefi.AsiHatirlatmalari: AsiHatirlatmalariniAc(); break;
+            }
+        };
+    }
+
+    /// <summary>Uyarının nedenini gösteren ekranı açar: süt düşüşünde o hayvanın sütü, kilo uyarılarında tartımları.</summary>
+    private void UyarininKaydiniAc(Uyari uyari)
+    {
+        switch (uyari)
+        {
+            case { Tur: UyariTuru.SutDusus, Hayvan: Hayvan hayvan }:
+                HayvaninEkraniniAc<SutKaydiListeForm>(hayvan);
+                break;
+            case { Tur: UyariTuru.KiloKaybi or UyariTuru.DusukVerim, Hayvan: Hayvan hayvan }:
+                HayvaninEkraniniAc<TartimListeForm>(hayvan);
+                break;
+            case { Tur: UyariTuru.YemlemeEksik }:
+                FormAc<YemlemeListeForm>();
+                break;
+            default:
+                UyarilariAc();
+                break;
+        }
+    }
+
+    private void HayvaninEkraniniAc<T>(Hayvan hayvan) where T : HayvanSecimliListeFormTemel, new()
+    {
+        FormAc<T>();
+        MdiChildren.OfType<T>().Single().HayvaniGoster(hayvan);
+    }
+
     private void UyarilariAc()
     {
         bool ilkKez = !MdiChildren.OfType<UyariListeForm>().Any();
@@ -304,6 +359,7 @@ public partial class AnaForm : RibbonForm
     /// <summary>Butonlara DevExpress'in hazır SVG ikon kütüphanesinden (DevExpress.Images) ikon atar.</summary>
     private void IkonlariYukle()
     {
+        IkonAta(btnAnaSayfa, "icon builder/actions_home");
         IkonAta(btnHayvanlar, "business objects/bo_contact");
         IkonAta(btnGruplar, "business objects/bo_department");
         IkonAta(btnPadoklar, "icon builder/travel_mappointer");
@@ -329,12 +385,7 @@ public partial class AnaForm : RibbonForm
         IkonAta(btnRaporlar, "business objects/bo_resume");
     }
 
-    private static void IkonAta(BarButtonItem buton, string yol)
-    {
-        // Kütüphanedeki anahtar biçimi: "svgimages/business%20objects/bo_contact.svg"
-        string anahtar = $"svgimages/{yol.Replace(" ", "%20")}.svg";
-        buton.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage(anahtar);
-    }
+    private static void IkonAta(BarButtonItem buton, string yol) => buton.ImageOptions.SvgImage = Gorunum.Ikon(yol);
 
     /// <summary>
     /// Generic yardımcı metot: T türündeki formu ana formun içinde sekme olarak açar.
