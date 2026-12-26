@@ -38,6 +38,13 @@ public static class VeterinerYetkisi
 
     public static void GirisYap(string? sifre)
     {
+        SifreyiKontrolEt(sifre);
+        DurumuDegistir(true);
+    }
+
+    /// <summary>Şifre yanlışsa hata fırlatır. Hatalı denemeler sayılır; giriş ve şifre değiştirme aynı sayacı kullanır.</summary>
+    private static void SifreyiKontrolEt(string? sifre)
+    {
         TimeSpan kalan = _bekleBitis - DateTime.UtcNow;
         if (kalan > TimeSpan.Zero)
             throw new IsKuraliException($"Çok fazla hatalı deneme. {Math.Ceiling(kalan.TotalSeconds)} saniye sonra tekrar deneyin.");
@@ -60,35 +67,45 @@ public static class VeterinerYetkisi
         }
 
         _hataliDeneme = 0;
-        DurumuDegistir(true);
     }
 
     public static void Kilitle() => DurumuDegistir(false);
 
-    /// <summary>
-    /// İlk kullanımda şifreyi belirler; sonra sadece veteriner modundayken değiştirilebilir.
-    /// Başarılı olunca veteriner modu açılır.
-    /// </summary>
+    /// <summary>İlk kullanımda şifreyi belirler ve veteriner modunu açar.</summary>
     public static void SifreBelirle(string? yeni, string? tekrar)
     {
-        using var isBirimi = new IsBirimi();
-        Ayar? kayit = isBirimi.Repo<Ayar>().Bul(a => a.Anahtar == SifreAnahtari).FirstOrDefault();
-        if (kayit is not null && !VeterinerMi)
-            throw new IsKuraliException("Şifreyi değiştirmek için önce veteriner girişi yapın.");
+        if (SifreBelirlendi())
+            throw new IsKuraliException("Veteriner şifresi zaten belirlenmiş.");
+        YeniSifreyiKaydet(yeni, tekrar);
+        DurumuDegistir(true);
+    }
 
+    /// <summary>
+    /// Mevcut şifreyi bilen kişi şifreyi değiştirir; önceden giriş yapmış olması gerekmez.
+    /// Kilit durumu değişmez: kilitliyse kilitli kalır.
+    /// </summary>
+    public static void SifreDegistir(string? mevcut, string? yeni, string? tekrar)
+    {
+        SifreyiKontrolEt(mevcut);
+        YeniSifreyiKaydet(yeni, tekrar);
+    }
+
+    private static void YeniSifreyiKaydet(string? yeni, string? tekrar)
+    {
         if (string.IsNullOrWhiteSpace(yeni) || yeni.Length < EnAzUzunluk)
             throw new IsKuraliException($"Şifre en az {EnAzUzunluk} karakter olmalıdır.");
         if (yeni.Length > 100)
             throw new IsKuraliException("Şifre en fazla 100 karakter olabilir.");
         if (yeni != tekrar)
-            throw new IsKuraliException("Şifreler aynı değil.");
+            throw new IsKuraliException("Yeni şifreler aynı değil.");
 
+        using var isBirimi = new IsBirimi();
+        Ayar? kayit = isBirimi.Repo<Ayar>().Bul(a => a.Anahtar == SifreAnahtari).FirstOrDefault();
         if (kayit is null)
             isBirimi.Repo<Ayar>().Ekle(new Ayar { Anahtar = SifreAnahtari, Deger = Ozetle(yeni) });
         else
             kayit.Deger = Ozetle(yeni);
         isBirimi.Kaydet();
-        DurumuDegistir(true);
     }
 
     /// <summary>Sağlık verisini değiştiren servisler kaydetmeden / silmeden önce çağırır.</summary>

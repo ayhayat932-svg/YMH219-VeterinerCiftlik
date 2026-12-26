@@ -202,7 +202,6 @@ namespace VeterinerCiftlik.UI
             // btnSifreDegistir
             // 
             btnSifreDegistir.Caption = "Şifre Değiştir";
-            btnSifreDegistir.Enabled = false;
             btnSifreDegistir.Id = 23;
             btnSifreDegistir.Name = "btnSifreDegistir";
             btnSifreDegistir.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;

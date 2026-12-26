@@ -126,10 +126,14 @@ public partial class AnaForm : RibbonForm
             VeterinerGirisForm.GirisIste(this);
     }
 
+    /// <summary>Her zaman kullanılabilir: mevcut şifreyi bilmeyen değiştiremez. Şifre hiç yoksa ilk şifre belirlenir.</summary>
     private void VeterinerSifresiniDegistir()
     {
-        if (!VeterinerYetkisi.VeterinerMi)
+        if (!VeterinerYetkisi.SifreBelirlendi())
+        {
+            VeterinerGirisForm.GirisIste(this);
             return;
+        }
         using var form = new VeterinerGirisForm(VeterinerGirisForm.Mod.Degistir);
         if (form.ShowDialog(this) == DialogResult.OK)
             lblDurum.Caption = "Veteriner şifresi değiştirildi.";
@@ -141,7 +145,6 @@ public partial class AnaForm : RibbonForm
         bool veteriner = VeterinerYetkisi.VeterinerMi;
         btnVeterinerGirisi.Caption = veteriner ? "Kilitle" : "Veteriner Girişi";
         IkonAta(btnVeterinerGirisi, veteriner ? "icon builder/security_unlock" : "icon builder/security_lock");
-        btnSifreDegistir.Enabled = veteriner;
         lblDurum.Caption = veteriner
             ? "Veteriner modu: sağlık verileri değiştirilebilir."
             : "Sağlık verileri kilitli (çiftçi sadece görüntüler).";
