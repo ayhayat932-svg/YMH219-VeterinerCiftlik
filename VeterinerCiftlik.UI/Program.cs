@@ -44,7 +44,7 @@ static class Program
             logoImage: Icon.ExtractAssociatedIcon(Application.ExecutablePath)?.ToBitmap(),
             title: "Veteriner Çiftlik Yönetim Sistemi",
             subtitle: "Besi, süt ve sağlık takibi",
-            footer: "YMH219 Nesne Yönelimli Programlama",
+            footer: "YMH219 Nesne Tabanlı Programlama",
             loading: "Veritabanı hazırlanıyor...");
         try
         {

@@ -41,6 +41,22 @@ VeterinerCiftlik.Entities    → Tablo sınıfları ve enum'lar
 
 ## Kurulum
 
+### Kurulum programı (setup)
+
+`Kurulum\paketle.ps1` programı yayınlar ve tek dosyalık `publish\VeterinerCiftlik-Setup.exe` dosyasını üretir:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Kurulum\paketle.ps1
+```
+
+- Önce `Kurulum\appsettings.json` oluşturulur; içinde yalnızca `ConnectionStrings` bölümü bulunur (bu dosya da repoya girmez).
+- Hedef bilgisayarda .NET gerekmez; Windows 10 / 11 (64 bit) ve SQL Server LocalDB yeterlidir (kurulum LocalDB'yi denetler).
+- Yönetici izni istemez, Başlat menüsüne kısayol ekler, Windows Ayarlar > Uygulamalar'dan kaldırılır.
+- Pakete API anahtarı ya da şifre girmez; betik ayar dosyasında bunları görürse durur.
+- Dosya imzalı değildir, Windows SmartScreen uyarabilir ("Ek bilgi" > "Yine de çalıştır").
+
+### Kaynak koddan çalıştırma
+
 Gereksinimler: Visual Studio, .NET 10 SDK, SQL Server LocalDB, DevExpress WinForms.
 
 1. Repoyu klonlayın ve Visual Studio ile `VeterinerCiftlik.sln` dosyasını açın.
@@ -153,4 +169,5 @@ Aşı hatırlatmaları her zaman uygulamada (Sağlık > Aşı Hatırlatmaları v
 - [x] Ana sayfa: özet kartları, son 30 günün süt grafiği, türlere göre hayvan sayısı ve okunmamış uyarılar; karta ya da uyarıya tıklayınca ilgili ekran açılır
 - [x] Anlamlı renkler: kilo kaybı kırmızı, yavaş artış turuncu, yeterli artış yeşil; gebelik ve hayvan durumu renkli
 - [x] Birim testleri
+- [x] Kurulum programı (setup.exe) ve kaldırma
 - [ ] (Bonus) Kamera modülü
