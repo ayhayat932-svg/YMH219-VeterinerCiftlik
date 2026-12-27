@@ -17,6 +17,10 @@ public class GeminiYapayZekaServisi : IYapayZekaServisi
     // Gemini 4'te modelin "düşünmesi" de bu sınırdan düşer; düşük tutulursa cevaba yer kalmaz.
     private const int EnFazlaCiktiToken = 16000;
 
+    // Varsayılan "high" seviyesinde model çiftlik verileri üzerinde uzun uzun düşünüyor ve cevap 2 dakikayı aşabiliyor.
+    // "low", Google'ın sohbet gibi hızlı cevap istenen işler için önerdiği seviyedir.
+    private const string DusunmeSeviyesi = "low";
+
     // HttpClient bir kez oluşturulup paylaşılır (her istekte yenisi açılırsa bağlantılar tükenebilir).
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(2) };
 
@@ -51,7 +55,7 @@ public class GeminiYapayZekaServisi : IYapayZekaServisi
             ["model"] = _model,
             ["system_instruction"] = sistemTalimati,
             ["store"] = false,
-            ["generation_config"] = new JsonObject { ["max_output_tokens"] = EnFazlaCiktiToken },
+            ["generation_config"] = new JsonObject { ["max_output_tokens"] = EnFazlaCiktiToken, ["thinking_level"] = DusunmeSeviyesi },
             ["input"] = adimlar
         };
 
