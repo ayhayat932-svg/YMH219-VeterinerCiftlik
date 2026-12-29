@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Veteriner Çiftlik Yönetim Sistemi Kurulumu")]
-[assembly: AssemblyProduct("Veteriner Çiftlik Yönetim Sistemi")]
+[assembly: AssemblyProduct("BesVet")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 namespace VeterinerCiftlik.Kurulum
@@ -35,7 +35,7 @@ namespace VeterinerCiftlik.Kurulum
     /// <summary>Kurulumun kendisi; pencereden bağımsızdır.</summary>
     static class Kurucu
     {
-        public const string ProgramAdi = "Veteriner Çiftlik Yönetim Sistemi";
+        public const string ProgramAdi = "BesVet";
         public const string ExeAdi = "VeterinerCiftlik.UI.exe";
         public const string KaldiriciAdi = "Kaldir.exe";
         public const string ListeAdi = "kurulum-dosyalari.txt";

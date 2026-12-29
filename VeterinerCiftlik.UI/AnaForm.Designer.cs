@@ -1,4 +1,4 @@
-namespace VeterinerCiftlik.UI
+﻿namespace VeterinerCiftlik.UI
 {
     partial class AnaForm
     {
@@ -376,7 +376,7 @@ namespace VeterinerCiftlik.UI
             Ribbon = ribbon;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             StatusBar = ribbonStatusBar;
-            Text = "Veteriner Çiftlik Yönetim Sistemi";
+            Text = "BesVet";
             WindowState = System.Windows.Forms.FormWindowState.Maximized;
             ((System.ComponentModel.ISupportInitialize)ribbon).EndInit();
             ((System.ComponentModel.ISupportInitialize)tabbedMdiManager).EndInit();

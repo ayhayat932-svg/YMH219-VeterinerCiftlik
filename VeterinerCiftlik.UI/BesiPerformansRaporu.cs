@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using DevExpress.Drawing;
 using DevExpress.Drawing.Printing;
 using DevExpress.XtraPrinting;
@@ -174,7 +174,7 @@ public class BesiPerformansRaporu : XtraReport
     {
         var program = new XRLabel
         {
-            Text = "Veteriner Çiftlik Yönetim Sistemi",
+            Text = "BesVet",
             ForeColor = Color.Gray,
             BoundsF = new RectangleF(0, 6, 400, 20)
         };
